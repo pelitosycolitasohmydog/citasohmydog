@@ -55,7 +55,7 @@
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
                     <img id="admin-brand-logo"
-                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         src="WhatsApp Image 2026-11-26 at 11.41.13 AM_3.jpeg"
                          alt="Logo Pelitos & Colitas"
                          class="w-full h-full object-cover">
                 </div>
@@ -97,9 +97,6 @@
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-black text-brand-dark mt-0.5">Registro de Citas y Costos</h1>
                     <p id="admin-cloud-status" class="text-sm text-brand-dark/75 font-semibold">Conectando con la base en la nube para sincronizar citas entre dispositivos...</p>
-                </div>
-                    <h1 class="text-2xl sm:text-3xl font-black text-brand-dark mt-0.5">Registro de Citas y Costos</h1>
-                    <p class="text-sm text-brand-dark/75 font-semibold">Aquí aparecen automáticamente todas las citas que tus clientes registran.</p>
                 </div>
 
                 <!-- Resumen de Citas e Ingresos -->
@@ -162,49 +159,22 @@
         </div>
     </main>
 
-    <!-- ==================== MODAL DE CONFIRMACIÓN PARA ELIMINAR ==================== -->
+    <!-- Modal de Confirmación para Eliminar Cita -->
     <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-dark/70 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full border-4 border-brand-pastel shadow-2xl p-6 text-center">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 flex items-center justify-center text-2xl mx-auto mb-3">
-                <i class="fa-solid fa-trash-can"></i>
+        <div class="bg-white rounded-3xl max-w-sm w-full border-4 border-brand-turquoise shadow-2xl overflow-hidden text-center">
+            <div class="bg-brand-dark text-white p-5">
+                <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-300 flex items-center justify-center text-2xl mx-auto mb-2">
+                    <i class="fa-solid fa-trash"></i>
+                </div>
+                <h3 class="text-xl font-black">¿Eliminar esta cita?</h3>
+                <p class="text-xs text-brand-light/80 mt-1">Se quitará de la tabla y el horario volverá a quedar libre.</p>
             </div>
-            <h3 class="text-xl font-black text-brand-dark">¿Eliminar este registro?</h3>
-            <p class="text-sm text-brand-dark/75 font-semibold mt-1">Esta acción borrará la cita de la base de datos.</p>
-            <div class="mt-5 flex gap-3">
-                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-brand-light text-brand-dark font-bold hover:bg-brand-pastel transition">
+            <div class="p-5 flex items-center justify-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl bg-brand-light text-brand-dark font-bold text-sm hover:bg-brand-pastel transition">
                     Cancelar
                 </button>
-                <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 transition">
-                    Sí, Eliminar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL DE RESPALDO / TRANSFERENCIA ENTRE DISPOSITIVOS ==================== -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-dark/70 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-brand-pastel shadow-2xl p-6">
-            <div class="flex items-center justify-between pb-3 border-b border-brand-light">
-                <h3 class="text-xl font-black text-brand-dark flex items-center gap-2">
-                    <i class="fa-solid fa-mobile-screen-button text-brand-turquoise"></i>
-                    <span>Respaldo y Sincronización</span>
-                </h3>
-                <button type="button" onclick="closeSyncModal()" class="text-brand-dark/60 hover:text-brand-dark text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <p class="text-xs sm:text-sm text-brand-dark/80 font-semibold mt-3">
-                Si registras citas en tu celular y luego abres esta página en tu computadora (o viceversa), copia este código o pega uno aquí para unir todas las citas en este dispositivo:
-            </p>
-            <textarea id="sync-json-box" rows="5"
-                class="w-full mt-3 p-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-xs font-mono text-brand-dark bg-brand-light/30"></textarea>
-            <p id="sync-status-msg" class="text-xs font-extrabold text-brand-teal mt-1.5 hidden"></p>
-            <div class="mt-4 flex flex-wrap gap-2">
-                <button type="button" onclick="copySyncCode()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-light hover:bg-brand-pastel text-brand-dark font-extrabold text-xs sm:text-sm transition">
-                    <i class="fa-regular fa-copy mr-1"></i> Copiar Código
-                </button>
-                <button type="button" onclick="importSyncCode()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-turquoise hover:bg-brand-teal text-white font-extrabold text-xs sm:text-sm transition">
-                    <i class="fa-solid fa-file-import mr-1"></i> Cargar / Unir Código
+                <button type="button" id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition">
+                    Sí, eliminar
                 </button>
             </div>
         </div>
@@ -215,14 +185,31 @@
         const LOCAL_STORAGE_KEY = "pelitos_colitas_citas_v1";
         const CHANNEL_NAME = "pelitos_colitas_sync_channel";
 
+        let appointmentsList = [];
+        let pendingDeleteId = null;
+
         const tableBody = document.getElementById("appointments-table-body");
         const totalAppointmentsEl = document.getElementById("total-appointments");
         const totalRevenueEl = document.getElementById("total-revenue");
         const adminSearchInput = document.getElementById("admin-search");
         const adminStatusFilter = document.getElementById("admin-status-filter");
 
-        let appointmentsList = [];
-        let pendingDeleteId = null;
+        function getServiceDurationMinutes(service, size) {
+            if (service === "Servicio Completo") {
+                return 90;
+            }
+            if (service === "Solo Baño") {
+                return (size === "Grande" || size === "Extra grande") ? 90 : 60;
+            }
+            return 60;
+        }
+
+        function timeToMinutes(hhmm) {
+            if (!hhmm || !hhmm.includes(":")) return null;
+            const [h, m] = hhmm.split(":").map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return null;
+            return h * 60 + m;
+        }
 
         let syncChannel = null;
         try {
@@ -230,13 +217,50 @@
                 syncChannel = new BroadcastChannel(CHANNEL_NAME);
                 syncChannel.onmessage = (event) => {
                     if (event.data && event.data.type === "APPOINTMENT_ADDED" && Array.isArray(event.data.data)) {
-                        appointmentsList = event.data.data;
+                        appointmentsList = [...event.data.data].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                         saveAppointmentsToDB(appointmentsList, false);
                         renderTable(appointmentsList);
                     }
                 };
             }
         } catch (e) {}
+
+        function getBlockedIntervalsForDate(targetDate) {
+            const appointments = Array.isArray(appointmentsList) && appointmentsList.length > 0
+                ? appointmentsList
+                : getStoredAppointmentsForBlockCheck();
+            return appointments
+                .filter((item) => {
+                    if (!item || item.appointmentDate !== targetDate) return false;
+                    const st = String(item.status || "Pendiente").trim().toLowerCase();
+                    // Solo bloquean las citas activas (Pendiente o Completada)
+                    return st !== "cancelada" && st !== "no asistió" && st !== "no asistio";
+                })
+                .map((item) => {
+                    const startMin = timeToMinutes(item.appointmentTime);
+                    if (startMin === null) return null;
+                    const storedDuration = Number(item.durationMinutes);
+                    const durationMin = storedDuration > 0 && storedDuration <= 240
+                        ? storedDuration
+                        : getServiceDurationMinutes(item.serviceType, item.petSize);
+                    return {
+                        start: startMin,
+                        end: startMin + durationMin
+                    };
+                })
+                .filter((block) => block && typeof block.start === "number" && typeof block.end === "number" && block.end > block.start);
+        }
+
+        function getStoredAppointmentsForBlockCheck() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return [];
+        }
 
         function readWindowNameStore() {
             try {
@@ -419,7 +443,9 @@
             if (!Array.isArray(cloudList)) return;
             appointmentsList = [...cloudList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             saveAppointmentsToDB(appointmentsList, false);
-            renderTable(appointmentsList);
+            if (tableBody) {
+                renderTable(appointmentsList);
+            }
         };
 
         adminSearchInput.addEventListener("input", () => renderTable(appointmentsList));
@@ -453,21 +479,25 @@
         window.closeDeleteModal = function() {
             pendingDeleteId = null;
             const modal = document.getElementById("delete-modal");
+            if (!modal) return;
             modal.classList.add("hidden");
             modal.classList.remove("flex");
         };
 
-        document.getElementById("confirm-delete-btn").addEventListener("click", () => {
-            if (!pendingDeleteId) return;
-            const idToDelete = pendingDeleteId;
-            closeDeleteModal();
-            appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
-            saveAppointmentsToDB(appointmentsList, true);
-            if (typeof window.deleteCloudAppointment === "function") {
-                window.deleteCloudAppointment(idToDelete).catch(() => {});
-            }
-            renderTable(appointmentsList);
-        });
+        const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+        if (confirmDeleteBtn) {
+            confirmDeleteBtn.addEventListener("click", () => {
+                if (!pendingDeleteId) return;
+                const idToDelete = pendingDeleteId;
+                closeDeleteModal();
+                appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
+                saveAppointmentsToDB(appointmentsList, true);
+                if (typeof window.deleteCloudAppointment === "function") {
+                    window.deleteCloudAppointment(idToDelete).catch(() => {});
+                }
+                renderTable(appointmentsList);
+            });
+        }
 
         window.exportToCSV = function() {
             if (appointmentsList.length === 0) return;
@@ -553,7 +583,9 @@
                             snapshot.forEach((docSnap) => {
                                 cloudList.push({ id: docSnap.id, ...docSnap.data() });
                             });
-                            window.applyCloudAppointments(cloudList);
+                            if (typeof window.applyCloudAppointments === "function") {
+                                window.applyCloudAppointments(cloudList);
+                            }
                             if (cloudStatusEl) {
                                 cloudStatusEl.textContent = "Conectado en tiempo real a la nube: las citas registradas desde cualquier celular aparecen aquí.";
                             }
