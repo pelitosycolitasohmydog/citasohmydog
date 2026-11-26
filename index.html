@@ -59,7 +59,7 @@
 </head>
 <body class="paw-pattern min-h-screen flex flex-col antialiased selection:bg-brand-pastel selection:text-brand-dark">
 
-    <!-- ==================== BARRA DE NAVEGACIÓN (CAMBIO DE VISTAS) ==================== -->
+    <!-- ==================== BARRA DE NAVEGACIÓN (CLIENTES) ==================== -->
     <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-brand-pastel shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <!-- Logo + Nombre -->
@@ -76,7 +76,7 @@
                 </div>
             </a>
 
-            <!-- Enlaces rápidos para clientes (sin acceso a base de datos) -->
+            <!-- Enlaces rápidos para clientes -->
             <div class="flex items-center gap-2 sm:gap-4 text-sm sm:text-base font-bold">
                 <a href="#servicios" class="px-3 py-1.5 rounded-full text-brand-dark hover:bg-brand-light transition">
                     Servicios y Precios
@@ -97,11 +97,11 @@
         <header id="inicio" class="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-16 px-4 bg-gradient-to-b from-white via-brand-light/60 to-transparent">
             <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12">
                 
-                <!-- Imagen del Logo Circular con respaldo ilustrado -->
+                <!-- Imagen del Logo Circular -->
                 <div class="w-60 h-60 sm:w-72 sm:h-72 flex-shrink-0 animate-float">
                     <div class="w-full h-full rounded-full bg-white p-1.5 shadow-xl border-4 border-brand-turquoise overflow-hidden flex items-center justify-center relative">
                         <img id="hero-brand-logo"
-                             src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                             src="img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                              alt="Logo Oficial Pelitos & Colitas - Oh My Dog!"
                              class="w-full h-full object-contain rounded-full">
                     </div>
@@ -379,7 +379,7 @@
                 </div>
                 <p class="font-script text-xl text-brand-pastel mb-2">Oh My Dog!</p>
                 <p class="text-sm text-brand-light/80">
-                    Cuidado, amor y estilo para tu mejor amigo.
+                    Cuidado, amor y estilo para tu mejor amigo. Baño, estética canina, perfume y pañuelo incluido.
                 </p>
             </div>
 
@@ -473,11 +473,7 @@
     </div>
 
     <!-- ==================== LÓGICA JAVASCRIPT Y REGISTRO DE CITAS ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         // Tabla Oficial de Precios (MXN)
         const PRICE_TABLE = {
             "Servicio Completo": {
@@ -496,6 +492,7 @@
 
         const BUSINESS_WHATSAPP = "525522876020";
         const LOCAL_STORAGE_KEY = "pelitos_colitas_citas_v1";
+        const CHANNEL_NAME = "pelitos_colitas_sync_channel";
 
         // Referencias del DOM
         const form = document.getElementById("appointment-form");
@@ -505,9 +502,56 @@
         const priceSummaryDescEl = document.getElementById("price-summary-desc");
         const dateInput = document.getElementById("appointmentDate");
 
-        let db = null;
-        let appId = "pelitos-colitas-app";
-        let useLocalFallback = false;
+        // Canal de sincronización instantánea entre pestañas/archivos
+        let syncChannel = null;
+        try {
+            if ("BroadcastChannel" in window) {
+                syncChannel = new BroadcastChannel(CHANNEL_NAME);
+            }
+        } catch (e) {}
+
+        // Respaldo en window.name para navegar entre archivos locales si localStorage está restringido
+        function readWindowNameStore() {
+            try {
+                if (window.name && window.name.startsWith("PELITOS_COLITAS_DB:")) {
+                    const parsed = JSON.parse(window.name.slice("PELITOS_COLITAS_DB:".length));
+                    return Array.isArray(parsed) ? parsed : [];
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function writeWindowNameStore(list) {
+            try {
+                window.name = "PELITOS_COLITAS_DB:" + JSON.stringify(list);
+            } catch (e) {}
+        }
+
+        function getStoredAppointments() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return readWindowNameStore();
+        }
+
+        function saveAppointmentToDB(appointmentData) {
+            const current = getStoredAppointments();
+            current.unshift(appointmentData);
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(current));
+            } catch (e) {}
+            writeWindowNameStore(current);
+
+            if (syncChannel) {
+                try {
+                    syncChannel.postMessage({ type: "APPOINTMENT_ADDED", data: current });
+                } catch (e) {}
+            }
+        }
 
         // Establecer fecha mínima como hoy
         const todayStr = new Date().toISOString().split("T")[0];
@@ -533,45 +577,6 @@
         serviceTypeSelect.addEventListener("change", updatePriceDisplay);
         updatePriceDisplay();
 
-        // Guardar respaldo local si Firebase no está disponible
-        function saveLocalAppointment(appointmentData) {
-            try {
-                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                const list = raw ? JSON.parse(raw) : [];
-                list.unshift(appointmentData);
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-            } catch (e) {
-                console.error("Error guardando localmente:", e);
-            }
-        }
-
-        // Inicializar conexión para guardar citas
-        async function initDatabase() {
-            try {
-                if (typeof __firebase_config !== "undefined" && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    if (typeof __app_id !== "undefined" && __app_id) {
-                        appId = __app_id;
-                    }
-                    const app = initializeApp(firebaseConfig);
-                    const auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    onAuthStateChanged(auth, () => {});
-                } else {
-                    useLocalFallback = true;
-                }
-            } catch (error) {
-                useLocalFallback = true;
-            }
-        }
-
         function escapeHtml(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
@@ -581,7 +586,7 @@
         }
 
         // Guardar nueva cita y abrir WhatsApp
-        form.addEventListener("submit", async (e) => {
+        form.addEventListener("submit", (e) => {
             e.preventDefault();
             const submitBtn = document.getElementById("submit-btn");
             submitBtn.disabled = true;
@@ -598,6 +603,7 @@
             const cost = getSelectedPrice();
 
             const appointmentData = {
+                id: "cita_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
                 clientName,
                 clientPhone,
                 petName,
@@ -611,62 +617,52 @@
                 createdAt: Date.now()
             };
 
-            try {
-                if (!useLocalFallback && db) {
-                    const colRef = collection(db, "artifacts", appId, "public", "data", "appointments");
-                    await addDoc(colRef, appointmentData);
-                } else {
-                    appointmentData.id = "local_" + Date.now();
-                    saveLocalAppointment(appointmentData);
-                }
+            saveAppointmentToDB(appointmentData);
 
-                // Armar mensaje formateado para WhatsApp (5522876020)
-                const petLine = petName ? `${petName} (${petBreed})` : petBreed;
-                const waText = [
-                    "🐾 *NUEVA CITA - PELITOS & COLITAS (Oh My Dog!)* 🐾",
-                    "",
-                    `👤 *Cliente:* ${clientName}`,
-                    `📱 *Teléfono:* ${clientPhone}`,
-                    `🐶 *Mascota:* ${petLine}`,
-                    `📏 *Tamaño:* ${petSize}`,
-                    `✂️ *Servicio:* ${serviceType}`,
-                    `📅 *Fecha:* ${appointmentDate}`,
-                    `⏰ *Hora:* ${appointmentTime} hrs`,
-                    `💰 *Costo estimado:* $${cost} MXN (Incluye perfume y pañuelo)`,
-                    "",
-                    "📍 Ubicación: Jesús Rico #279, Col. Modelo"
-                ].join("\n");
+            // Armar mensaje formateado para WhatsApp (5522876020)
+            const petLine = petName ? `${petName} (${petBreed})` : petBreed;
+            const waText = [
+                "🐾 *NUEVA CITA - PELITOS & COLITAS (Oh My Dog!)* 🐾",
+                "",
+                `👤 *Cliente:* ${clientName}`,
+                `📱 *Teléfono:* ${clientPhone}`,
+                `🐶 *Mascota:* ${petLine}`,
+                `📏 *Tamaño:* ${petSize}`,
+                `✂️ *Servicio:* ${serviceType}`,
+                `📅 *Fecha:* ${appointmentDate}`,
+                `⏰ *Hora:* ${appointmentTime} hrs`,
+                `💰 *Costo estimado:* $${cost} MXN (Incluye perfume y pañuelo)`,
+                "",
+                "📍 Ubicación: Jesús Rico #279, Col. Modelo"
+            ].join("\n");
 
-                const whatsappUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waText)}`;
+            const whatsappUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(waText)}`;
 
-                // Mostrar resumen en Modal
-                document.getElementById("modal-summary").innerHTML = `
-                    <p><span class="text-brand-teal">Cliente:</span> ${escapeHtml(clientName)}</p>
-                    <p><span class="text-brand-teal">Mascota:</span> ${escapeHtml(petLine)} • ${escapeHtml(petSize)}</p>
-                    <p><span class="text-brand-teal">Servicio:</span> ${escapeHtml(serviceType)}</p>
-                    <p><span class="text-brand-teal">Fecha y Hora:</span> ${escapeHtml(appointmentDate)} a las ${escapeHtml(appointmentTime)} hrs</p>
-                    <p class="text-base pt-1 border-t border-brand-pastel"><span class="text-brand-teal">Total Estimado:</span> <span class="font-black text-brand-turquoise">$${cost} MXN</span></p>
-                `;
-                document.getElementById("modal-whatsapp-link").href = whatsappUrl;
+            // Mostrar resumen en Modal
+            document.getElementById("modal-summary").innerHTML = `
+                <p><span class="text-brand-teal">Cliente:</span> ${escapeHtml(clientName)}</p>
+                <p><span class="text-brand-teal">Mascota:</span> ${escapeHtml(petLine)} • ${escapeHtml(petSize)}</p>
+                <p><span class="text-brand-teal">Servicio:</span> ${escapeHtml(serviceType)}</p>
+                <p><span class="text-brand-teal">Fecha y Hora:</span> ${escapeHtml(appointmentDate)} a las ${escapeHtml(appointmentTime)} hrs</p>
+                <p class="text-base pt-1 border-t border-brand-pastel"><span class="text-brand-teal">Total Estimado:</span> <span class="font-black text-brand-turquoise">$${cost} MXN</span></p>
+            `;
+            document.getElementById("modal-whatsapp-link").href = whatsappUrl;
 
-                const modal = document.getElementById("confirmation-modal");
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
+            const modal = document.getElementById("confirmation-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
 
-                // Abrir WhatsApp automáticamente en una pestaña nueva
-                window.open(whatsappUrl, "_blank", "noopener");
+            // Abrir WhatsApp en una pestaña nueva
+            window.open(whatsappUrl, "_blank", "noopener");
 
-                // Limpiar formulario
-                form.reset();
-                dateInput.value = todayStr;
-                document.getElementById("appointmentTime").value = "11:00";
-                updatePriceDisplay();
-            } catch (error) {
-                console.error("Error al registrar cita:", error);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i class="fa-brands fa-whatsapp text-2xl"></i> <span>Confirmar Cita y Enviar por WhatsApp</span>`;
-            }
+            // Limpiar formulario
+            form.reset();
+            dateInput.value = todayStr;
+            document.getElementById("appointmentTime").value = "11:00";
+            updatePriceDisplay();
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<i class="fa-brands fa-whatsapp text-2xl"></i> <span>Confirmar Cita y Enviar por WhatsApp</span>`;
         });
 
         window.closeModal = function() {
@@ -677,33 +673,20 @@
 
         window.copyCardNumber = function() {
             const text = "4027666116661371";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
             const tempInput = document.createElement("input");
             tempInput.value = text;
             document.body.appendChild(tempInput);
             tempInput.select();
-            document.execCommand("copy");
+            try { document.execCommand("copy"); } catch (e) {}
             document.body.removeChild(tempInput);
 
             const feedback = document.getElementById("copy-feedback");
             feedback.classList.remove("hidden");
             setTimeout(() => feedback.classList.add("hidden"), 2500);
         };
-
-        // Asegurar que se cargue la imagen real del logo enviada por el usuario
-        (function applyOfficialLogo() {
-            const officialLogoDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAeAB4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMGEVFQgTaByFxig breakdown/4Q6aXRoZSBwcm9wZXJ0eSBvZiB0aGUgY29tcHV0ZXIgcHJvZ3JhbSB0byBiZSBydW4uAA==";
-            ["nav-brand-logo", "hero-brand-logo"].forEach((id) => {
-                const img = document.getElementById(id);
-                if (img) {
-                    img.onerror = function() {
-                        this.onerror = null;
-                        this.src = officialLogoDataUrl;
-                    };
-                }
-            });
-        })();
-
-        initDatabase();
     </script>
 </body>
 </html>

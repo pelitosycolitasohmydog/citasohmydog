@@ -55,7 +55,7 @@
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
                     <img id="admin-brand-logo"
-                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         src="WhatsApp Image 2026-11-26 at 11.41.13 AM_3.jpeg"
                          alt="Logo Pelitos & Colitas"
                          class="w-full h-full object-cover">
                 </div>
@@ -69,6 +69,10 @@
             </div>
 
             <div class="flex items-center gap-2.5">
+                <button type="button" onclick="refreshAppointments()" class="px-3.5 py-2.5 rounded-xl bg-brand-light hover:bg-brand-pastel text-brand-dark font-bold text-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Actualizar</span>
+                </button>
                 <button type="button" onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-teal text-white font-bold text-sm transition flex items-center gap-2 shadow-sm">
                     <i class="fa-solid fa-file-excel"></i>
                     <span>Exportar CSV / Excel</span>
@@ -170,12 +174,10 @@
     </div>
 
     <!-- ==================== LÓGICA DE BASE DE DATOS ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         const LOCAL_STORAGE_KEY = "pelitos_colitas_citas_v1";
+        const CHANNEL_NAME = "pelitos_colitas_sync_channel";
+
         const tableBody = document.getElementById("appointments-table-body");
         const totalAppointmentsEl = document.getElementById("total-appointments");
         const totalRevenueEl = document.getElementById("total-revenue");
@@ -183,74 +185,66 @@
         const adminStatusFilter = document.getElementById("admin-status-filter");
 
         let appointmentsList = [];
-        let db = null;
-        let appId = "pelitos-colitas-app";
-        let useLocalFallback = false;
         let pendingDeleteId = null;
 
-        function loadLocalAppointments() {
+        let syncChannel = null;
+        try {
+            if ("BroadcastChannel" in window) {
+                syncChannel = new BroadcastChannel(CHANNEL_NAME);
+                syncChannel.onmessage = (event) => {
+                    if (event.data && event.data.type === "APPOINTMENT_ADDED" && Array.isArray(event.data.data)) {
+                        appointmentsList = event.data.data;
+                        saveAppointmentsToDB(appointmentsList, false);
+                        renderTable(appointmentsList);
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function readWindowNameStore() {
+            try {
+                if (window.name && window.name.startsWith("PELITOS_COLITAS_DB:")) {
+                    const parsed = JSON.parse(window.name.slice("PELITOS_COLITAS_DB:".length));
+                    return Array.isArray(parsed) ? parsed : [];
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function writeWindowNameStore(list) {
+            try {
+                window.name = "PELITOS_COLITAS_DB:" + JSON.stringify(list);
+            } catch (e) {}
+        }
+
+        function loadAppointmentsFromDB() {
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                appointmentsList = raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                appointmentsList = [];
-            }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        appointmentsList = parsed;
+                        appointmentsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        renderTable(appointmentsList);
+                        return;
+                    }
+                }
+            } catch (e) {}
+            appointmentsList = readWindowNameStore();
+            appointmentsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             renderTable(appointmentsList);
         }
 
-        function saveLocalAppointments() {
+        function saveAppointmentsToDB(list, notifyChannel = true) {
             try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appointmentsList));
-            } catch (e) {
-                console.error("Error guardando localmente:", e);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
+            writeWindowNameStore(list);
+            if (notifyChannel && syncChannel) {
+                try {
+                    syncChannel.postMessage({ type: "APPOINTMENT_ADDED", data: list });
+                } catch (e) {}
             }
-        }
-
-        async function initDatabase() {
-            try {
-                if (typeof __firebase_config !== "undefined" && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    if (typeof __app_id !== "undefined" && __app_id) {
-                        appId = __app_id;
-                    }
-                    const app = initializeApp(firebaseConfig);
-                    const auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    onAuthStateChanged(auth, (user) => {
-                        if (user) {
-                            subscribeToAppointments();
-                        }
-                    });
-                } else {
-                    useLocalFallback = true;
-                    loadLocalAppointments();
-                }
-            } catch (error) {
-                useLocalFallback = true;
-                loadLocalAppointments();
-            }
-        }
-
-        function subscribeToAppointments() {
-            const colRef = collection(db, "artifacts", appId, "public", "data", "appointments");
-            onSnapshot(colRef, (snapshot) => {
-                appointmentsList = snapshot.docs.map((docSnap) => ({
-                    id: docSnap.id,
-                    ...docSnap.data()
-                }));
-                appointmentsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                renderTable(appointmentsList);
-            }, () => {
-                useLocalFallback = true;
-                loadLocalAppointments();
-            });
         }
 
         function escapeHtml(str) {
@@ -333,27 +327,25 @@
             }).join("");
         }
 
+        window.refreshAppointments = function() {
+            loadAppointmentsFromDB();
+        };
+
         adminSearchInput.addEventListener("input", () => renderTable(appointmentsList));
         adminStatusFilter.addEventListener("change", () => renderTable(appointmentsList));
-        window.addEventListener("storage", () => {
-            if (useLocalFallback) loadLocalAppointments();
+        window.addEventListener("storage", (e) => {
+            if (e.key === LOCAL_STORAGE_KEY) {
+                loadAppointmentsFromDB();
+            }
         });
+        window.addEventListener("focus", loadAppointmentsFromDB);
 
-        window.toggleStatus = async function(id, newStatus) {
-            try {
-                if (!useLocalFallback && db && !id.startsWith("local_")) {
-                    const docRef = doc(db, "artifacts", appId, "public", "data", "appointments", id);
-                    await updateDoc(docRef, { status: newStatus });
-                } else {
-                    const target = appointmentsList.find((item) => item.id === id);
-                    if (target) {
-                        target.status = newStatus;
-                        saveLocalAppointments();
-                        renderTable(appointmentsList);
-                    }
-                }
-            } catch (error) {
-                console.error("Error actualizando estado:", error);
+        window.toggleStatus = function(id, newStatus) {
+            const target = appointmentsList.find((item) => item.id === id);
+            if (target) {
+                target.status = newStatus;
+                saveAppointmentsToDB(appointmentsList, true);
+                renderTable(appointmentsList);
             }
         };
 
@@ -371,22 +363,13 @@
             modal.classList.remove("flex");
         };
 
-        document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
+        document.getElementById("confirm-delete-btn").addEventListener("click", () => {
             if (!pendingDeleteId) return;
             const idToDelete = pendingDeleteId;
             closeDeleteModal();
-            try {
-                if (!useLocalFallback && db && !idToDelete.startsWith("local_")) {
-                    const docRef = doc(db, "artifacts", appId, "public", "data", "appointments", idToDelete);
-                    await deleteDoc(docRef);
-                } else {
-                    appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
-                    saveLocalAppointments();
-                    renderTable(appointmentsList);
-                }
-            } catch (error) {
-                console.error("Error eliminando cita:", error);
-            }
+            appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
+            saveAppointmentsToDB(appointmentsList, true);
+            renderTable(appointmentsList);
         });
 
         window.exportToCSV = function() {
@@ -417,19 +400,7 @@
             URL.revokeObjectURL(url);
         };
 
-        // Asegurar que se cargue la imagen real del logo enviada por el usuario
-        (function applyOfficialLogo() {
-            const officialLogoDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAeAB4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMGEVFQgTaByFxig breakdown/4Q6aXRoZSBwcm9wZXJ0eSBvZiB0aGUgY29tcHV0ZXIgcHJvZ3JhbSB0byBiZSBydW4uAA==";
-            const img = document.getElementById("admin-brand-logo");
-            if (img) {
-                img.onerror = function() {
-                    this.onerror = null;
-                    this.src = officialLogoDataUrl;
-                };
-            }
-        })();
-
-        initDatabase();
+        loadAppointmentsFromDB();
     </script>
 </body>
 </html>
