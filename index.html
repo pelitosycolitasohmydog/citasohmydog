@@ -101,7 +101,7 @@
                 <div class="w-60 h-60 sm:w-72 sm:h-72 flex-shrink-0 animate-float">
                     <div class="w-full h-full rounded-full bg-white p-1.5 shadow-xl border-4 border-brand-turquoise overflow-hidden flex items-center justify-center relative">
                         <img id="hero-brand-logo"
-                             src="img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                              alt="Logo Oficial Pelitos & Colitas - Oh My Dog!"
                              class="w-full h-full object-contain rounded-full">
                     </div>
@@ -336,7 +336,28 @@
                             </label>
                             <input type="time" id="appointmentTime" required value="11:00"
                                 class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-bold text-brand-dark bg-white">
+                            <p id="duration-hint" class="text-xs font-bold text-brand-teal mt-1">
+                                <i class="fa-solid fa-hourglass-half mr-1"></i> Duración estimada: 1 hr 30 min (bloqueo de horario)
+                            </p>
                         </div>
+                    </div>
+
+                    <!-- Selector Visual de Horarios Disponibles -->
+                    <div class="bg-brand-light/50 border-2 border-brand-pastel rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs sm:text-sm font-black text-brand-dark flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-days text-brand-turquoise"></i>
+                                <span>Horarios Disponibles para la Fecha Seleccionada</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-brand-dark/75 flex items-center gap-3">
+                                <span><i class="fa-solid fa-circle text-brand-turquoise"></i> Disponible</span>
+                                <span><i class="fa-solid fa-circle text-red-400"></i> Ocupado / Bloqueado</span>
+                            </span>
+                        </div>
+                        <div id="time-slots-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+                        <p id="slot-conflict-msg" class="text-xs font-extrabold text-red-600 mt-2 hidden">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Ese horario se cruza con una cita ya registrada. Elige otro horario libre.
+                        </p>
                     </div>
 
                     <!-- Caja de Cálculo Automático de Costo -->
@@ -363,6 +384,9 @@
                         <i class="fa-brands fa-whatsapp text-2xl"></i>
                         <span>Confirmar Cita y Enviar por WhatsApp</span>
                     </button>
+                    <p id="cloud-status-note" class="text-center text-xs font-bold text-brand-teal">
+                        <i class="fa-solid fa-cloud-check mr-1"></i> Conectando con base de datos en la nube...
+                    </p>
                 </form>
             </div>
         </section>
@@ -493,24 +517,14 @@
         const BUSINESS_WHATSAPP = "525522876020";
         const LOCAL_STORAGE_KEY = "pelitos_colitas_citas_v1";
         const CHANNEL_NAME = "pelitos_colitas_sync_channel";
+        const SLOT_INTERVAL_MINUTES = 30;
+        const BUSINESS_START_MINUTES = 9 * 60;  // 09:00
+        const BUSINESS_END_MINUTES = 19 * 60;   // 19:00
 
-        // Referencias del DOM
-        const form = document.getElementById("appointment-form");
-        const petSizeSelect = document.getElementById("petSize");
-        const serviceTypeSelect = document.getElementById("serviceType");
-        const calculatedPriceEl = document.getElementById("calculated-price");
-        const priceSummaryDescEl = document.getElementById("price-summary-desc");
-        const dateInput = document.getElementById("appointmentDate");
+        // Estado compartido en memoria para horarios bloqueados (nube + respaldo local)
+        let cloudAppointmentsCache = [];
+        let cloudSaveFn = null;
 
-        // Canal de sincronización instantánea entre pestañas/archivos
-        let syncChannel = null;
-        try {
-            if ("BroadcastChannel" in window) {
-                syncChannel = new BroadcastChannel(CHANNEL_NAME);
-            }
-        } catch (e) {}
-
-        // Respaldo en window.name para navegar entre archivos locales si localStorage está restringido
         function readWindowNameStore() {
             try {
                 if (window.name && window.name.startsWith("PELITOS_COLITAS_DB:")) {
@@ -527,7 +541,7 @@
             } catch (e) {}
         }
 
-        function getStoredAppointments() {
+        function getLocalAppointments() {
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
                 if (raw) {
@@ -538,6 +552,73 @@
             return readWindowNameStore();
         }
 
+        function getStoredAppointments() {
+            // Combinar citas de la nube y respaldo local evitando duplicados por id
+            const map = new Map();
+            [...getLocalAppointments(), ...cloudAppointmentsCache].forEach((item) => {
+                if (item && item.id) {
+                    map.set(item.id, item);
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        let syncChannel = null;
+        try {
+            if ("BroadcastChannel" in window) {
+                syncChannel = new BroadcastChannel(CHANNEL_NAME);
+                syncChannel.onmessage = (event) => {
+                    if (event.data && event.data.type === "APPOINTMENT_ADDED" && Array.isArray(event.data.data)) {
+                        cloudAppointmentsCache = event.data.data;
+                        renderTimeSlots();
+                    }
+                };
+            }
+        } catch (e) {}
+
+        // Duración en minutos según servicio y tamaño
+        function getServiceDurationMinutes(service, size) {
+            if (service === "Servicio Completo") {
+                return 90; // 1 hr 30 min para cualquier tamaño
+            }
+            if (service === "Solo Baño") {
+                return (size === "Grande" || size === "Extra grande") ? 90 : 60;
+            }
+            return 60;
+        }
+
+        function formatDurationLabel(minutes) {
+            if (minutes === 90) return "1 hr 30 min";
+            if (minutes === 60) return "1 hr";
+            const hrs = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return mins > 0 ? `${hrs} hr ${mins} min` : `${hrs} hr`;
+        }
+
+        function timeToMinutes(hhmm) {
+            if (!hhmm || !hhmm.includes(":")) return null;
+            const [h, m] = hhmm.split(":").map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return null;
+            return h * 60 + m;
+        }
+
+        function minutesToTime(totalMinutes) {
+            const h = Math.floor(totalMinutes / 60);
+            const m = totalMinutes % 60;
+            return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        }
+
+        // Referencias del DOM
+        const form = document.getElementById("appointment-form");
+        const petSizeSelect = document.getElementById("petSize");
+        const serviceTypeSelect = document.getElementById("serviceType");
+        const calculatedPriceEl = document.getElementById("calculated-price");
+        const priceSummaryDescEl = document.getElementById("price-summary-desc");
+        const dateInput = document.getElementById("appointmentDate");
+        const timeInput = document.getElementById("appointmentTime");
+        const durationHintEl = document.getElementById("duration-hint");
+        const timeSlotsGridEl = document.getElementById("time-slots-grid");
+        const slotConflictMsgEl = document.getElementById("slot-conflict-msg");
         function saveAppointmentToDB(appointmentData) {
             const current = getStoredAppointments();
             current.unshift(appointmentData);
@@ -551,7 +632,101 @@
                     syncChannel.postMessage({ type: "APPOINTMENT_ADDED", data: current });
                 } catch (e) {}
             }
+
+            if (typeof cloudSaveFn === "function") {
+                cloudSaveFn(appointmentData).catch(() => {});
+            }
+
+            renderTimeSlots();
         }
+
+        // Exponer refresco de horarios cuando llegan datos de la nube
+        window.setCloudAppointmentsData = function(list) {
+            if (Array.isArray(list)) {
+                cloudAppointmentsCache = list;
+                try {
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {}
+                writeWindowNameStore(list);
+                renderTimeSlots();
+            }
+        };
+
+        window.registerCloudSaver = function(fn) {
+            cloudSaveFn = fn;
+        };
+
+        // Calcular intervalos ocupados en una fecha dada
+        function getBlockedIntervalsForDate(targetDate) {
+            const appointments = getStoredAppointments();
+            return appointments
+                .filter((item) => item.appointmentDate === targetDate && item.status !== "Cancelada")
+                .map((item) => {
+                    const startMin = timeToMinutes(item.appointmentTime);
+                    if (startMin === null) return null;
+                    const storedDuration = Number(item.durationMinutes);
+                    const durationMin = storedDuration > 0
+                        ? storedDuration
+                        : getServiceDurationMinutes(item.serviceType, item.petSize);
+                    return {
+                        start: startMin,
+                        end: startMin + durationMin
+                    };
+                })
+                .filter(Boolean);
+        }
+
+        function hasOverlap(startMin, durationMin, blockedIntervals) {
+            const endMin = startMin + durationMin;
+            // Evitar que la cita se salga del horario de cierre
+            if (endMin > BUSINESS_END_MINUTES) return true;
+            return blockedIntervals.some((block) => startMin < block.end && endMin > block.start);
+        }
+
+        function renderTimeSlots() {
+            const selectedDate = dateInput.value;
+            const durationMin = getServiceDurationMinutes(serviceTypeSelect.value, petSizeSelect.value);
+            durationHintEl.innerHTML = `<i class="fa-solid fa-hourglass-half mr-1"></i> Duración estimada: ${formatDurationLabel(durationMin)} (bloqueo de horario automático)`;
+
+            const blocked = getBlockedIntervalsForDate(selectedDate);
+            const currentStart = timeToMinutes(timeInput.value);
+            const currentIsBlocked = currentStart !== null ? hasOverlap(currentStart, durationMin, blocked) : false;
+
+            slotConflictMsgEl.classList.toggle("hidden", !currentIsBlocked);
+
+            let slotsHtml = "";
+            for (let mins = BUSINESS_START_MINUTES; mins <= BUSINESS_END_MINUTES - 30; mins += SLOT_INTERVAL_MINUTES) {
+                const slotTime = minutesToTime(mins);
+                const isBlocked = hasOverlap(mins, durationMin, blocked);
+                const isSelected = timeInput.value === slotTime && !isBlocked;
+
+                if (isBlocked) {
+                    slotsHtml += `
+                        <button type="button" disabled title="Horario ocupado o sin tiempo suficiente para este servicio"
+                            class="py-2 px-2 rounded-xl text-xs font-extrabold bg-red-100 text-red-400 border border-red-200 cursor-not-allowed line-through">
+                            ${slotTime}
+                        </button>
+                    `;
+                } else {
+                    slotsHtml += `
+                        <button type="button" onclick="selectTimeSlot('${slotTime}')"
+                            class="py-2 px-2 rounded-xl text-xs font-extrabold transition border ${
+                                isSelected
+                                    ? "bg-brand-turquoise text-white border-brand-turquoise shadow-sm"
+                                    : "bg-white text-brand-dark border-brand-pastel hover:border-brand-turquoise hover:bg-brand-light"
+                            }">
+                            ${slotTime}
+                        </button>
+                    `;
+                }
+            }
+            timeSlotsGridEl.innerHTML = slotsHtml;
+        }
+
+        window.selectTimeSlot = function(slotTime) {
+            timeInput.value = slotTime;
+            renderTimeSlots();
+        };
 
         // Establecer fecha mínima como hoy
         const todayStr = new Date().toISOString().split("T")[0];
@@ -571,10 +746,16 @@
             const price = getSelectedPrice();
             calculatedPriceEl.textContent = `$${price}`;
             priceSummaryDescEl.textContent = `${service} • Tamaño ${size}`;
+            renderTimeSlots();
         }
 
         petSizeSelect.addEventListener("change", updatePriceDisplay);
         serviceTypeSelect.addEventListener("change", updatePriceDisplay);
+        dateInput.addEventListener("change", renderTimeSlots);
+        timeInput.addEventListener("input", renderTimeSlots);
+        window.addEventListener("storage", (e) => {
+            if (e.key === LOCAL_STORAGE_KEY) renderTimeSlots();
+        });
         updatePriceDisplay();
 
         function escapeHtml(str) {
@@ -588,9 +769,6 @@
         // Guardar nueva cita y abrir WhatsApp
         form.addEventListener("submit", (e) => {
             e.preventDefault();
-            const submitBtn = document.getElementById("submit-btn");
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xl"></i> <span>Registrando cita...</span>`;
 
             const clientName = document.getElementById("clientName").value.trim();
             const clientPhone = document.getElementById("clientPhone").value.trim();
@@ -601,6 +779,19 @@
             const appointmentDate = dateInput.value;
             const appointmentTime = document.getElementById("appointmentTime").value;
             const cost = getSelectedPrice();
+            const durationMinutes = getServiceDurationMinutes(serviceType, petSize);
+            const startMin = timeToMinutes(appointmentTime);
+            const blocked = getBlockedIntervalsForDate(appointmentDate);
+
+            if (startMin === null || hasOverlap(startMin, durationMinutes, blocked)) {
+                slotConflictMsgEl.classList.remove("hidden");
+                renderTimeSlots();
+                return;
+            }
+
+            const submitBtn = document.getElementById("submit-btn");
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xl"></i> <span>Registrando cita...</span>`;
 
             const appointmentData = {
                 id: "cita_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -612,6 +803,7 @@
                 serviceType,
                 appointmentDate,
                 appointmentTime,
+                durationMinutes,
                 cost,
                 status: "Pendiente",
                 createdAt: Date.now()
@@ -621,6 +813,7 @@
 
             // Armar mensaje formateado para WhatsApp (5522876020)
             const petLine = petName ? `${petName} (${petBreed})` : petBreed;
+            const endTimeStr = minutesToTime(startMin + durationMinutes);
             const waText = [
                 "🐾 *NUEVA CITA - PELITOS & COLITAS (Oh My Dog!)* 🐾",
                 "",
@@ -628,9 +821,9 @@
                 `📱 *Teléfono:* ${clientPhone}`,
                 `🐶 *Mascota:* ${petLine}`,
                 `📏 *Tamaño:* ${petSize}`,
-                `✂️ *Servicio:* ${serviceType}`,
+                `✂️ *Servicio:* ${serviceType} (${formatDurationLabel(durationMinutes)})`,
                 `📅 *Fecha:* ${appointmentDate}`,
-                `⏰ *Hora:* ${appointmentTime} hrs`,
+                `⏰ *Horario:* ${appointmentTime} a ${endTimeStr} hrs`,
                 `💰 *Costo estimado:* $${cost} MXN (Incluye perfume y pañuelo)`,
                 "",
                 "📍 Ubicación: Jesús Rico #279, Col. Modelo"
@@ -687,6 +880,68 @@
             feedback.classList.remove("hidden");
             setTimeout(() => feedback.classList.add("hidden"), 2500);
         };
+    </script>
+
+    <!-- ==================== CONEXIÓN CON BASE DE DATOS EN LA NUBE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const statusNote = document.getElementById("cloud-status-note");
+
+        try {
+            if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                const appId = typeof __app_id !== "undefined" ? __app_id : "pelitos-y-colitas-oh-my-dog";
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (!user) return;
+
+                const citasCollection = collection(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas");
+
+                window.registerCloudSaver(async (appointmentData) => {
+                    if (!auth.currentUser) return;
+                    const docRef = doc(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas", appointmentData.id);
+                    await setDoc(docRef, appointmentData);
+                });
+
+                onSnapshot(
+                    citasCollection,
+                    (snapshot) => {
+                        const cloudList = [];
+                        snapshot.forEach((docSnap) => {
+                            cloudList.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        window.setCloudAppointmentsData(cloudList);
+                        if (statusNote) {
+                            statusNote.innerHTML = `<i class="fa-solid fa-cloud-check mr-1"></i> Sincronizado en tiempo real con la nube`;
+                        }
+                    },
+                    () => {
+                        if (statusNote) {
+                            statusNote.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> Respaldo local activo`;
+                        }
+                    }
+                );
+            } else if (statusNote) {
+                statusNote.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> Guardado automático activo (modo local)`;
+            }
+        } catch (err) {
+            if (statusNote) {
+                statusNote.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> Respaldo local activo`;
+            }
+        }
     </script>
 </body>
 </html>

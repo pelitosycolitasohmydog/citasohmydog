@@ -55,7 +55,7 @@
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
                     <img id="admin-brand-logo"
-                         src="WhatsApp Image 2026-11-26 at 11.41.13 AM_3.jpeg"
+                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                          alt="Logo Pelitos & Colitas"
                          class="w-full h-full object-cover">
                 </div>
@@ -73,6 +73,10 @@
                     <i class="fa-solid fa-rotate"></i>
                     <span>Actualizar</span>
                 </button>
+                <button type="button" onclick="openSyncModal()" class="px-3.5 py-2.5 rounded-xl bg-brand-light hover:bg-brand-pastel text-brand-dark font-bold text-sm transition flex items-center gap-1.5" title="Pasar citas entre celular y computadora">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Respaldo</span>
+                </button>
                 <button type="button" onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-teal text-white font-bold text-sm transition flex items-center gap-2 shadow-sm">
                     <i class="fa-solid fa-file-excel"></i>
                     <span>Exportar CSV / Excel</span>
@@ -89,8 +93,11 @@
                 <div>
                     <div class="inline-flex items-center gap-2 text-brand-turquoise font-extrabold text-xs uppercase tracking-wider">
                         <i class="fa-solid fa-database"></i>
-                        <span>Base de Datos Privada</span>
+                        <span>Base de Datos Privada • Nube en Tiempo Real</span>
                     </div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-brand-dark mt-0.5">Registro de Citas y Costos</h1>
+                    <p id="admin-cloud-status" class="text-sm text-brand-dark/75 font-semibold">Conectando con la base en la nube para sincronizar citas entre dispositivos...</p>
+                </div>
                     <h1 class="text-2xl sm:text-3xl font-black text-brand-dark mt-0.5">Registro de Citas y Costos</h1>
                     <p class="text-sm text-brand-dark/75 font-semibold">Aquí aparecen automáticamente todas las citas que tus clientes registran.</p>
                 </div>
@@ -173,6 +180,35 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL DE RESPALDO / TRANSFERENCIA ENTRE DISPOSITIVOS ==================== -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-dark/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-brand-pastel shadow-2xl p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-brand-light">
+                <h3 class="text-xl font-black text-brand-dark flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-brand-turquoise"></i>
+                    <span>Respaldo y Sincronización</span>
+                </h3>
+                <button type="button" onclick="closeSyncModal()" class="text-brand-dark/60 hover:text-brand-dark text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-brand-dark/80 font-semibold mt-3">
+                Si registras citas en tu celular y luego abres esta página en tu computadora (o viceversa), copia este código o pega uno aquí para unir todas las citas en este dispositivo:
+            </p>
+            <textarea id="sync-json-box" rows="5"
+                class="w-full mt-3 p-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-xs font-mono text-brand-dark bg-brand-light/30"></textarea>
+            <p id="sync-status-msg" class="text-xs font-extrabold text-brand-teal mt-1.5 hidden"></p>
+            <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" onclick="copySyncCode()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-light hover:bg-brand-pastel text-brand-dark font-extrabold text-xs sm:text-sm transition">
+                    <i class="fa-regular fa-copy mr-1"></i> Copiar Código
+                </button>
+                <button type="button" onclick="importSyncCode()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-turquoise hover:bg-brand-teal text-white font-extrabold text-xs sm:text-sm transition">
+                    <i class="fa-solid fa-file-import mr-1"></i> Cargar / Unir Código
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== LÓGICA DE BASE DE DATOS ==================== -->
     <script>
         const LOCAL_STORAGE_KEY = "pelitos_colitas_citas_v1";
@@ -217,21 +253,54 @@
             } catch (e) {}
         }
 
+        // Respaldo adicional en cookie por si el celular restringe localStorage
+        function readCookieStore() {
+            try {
+                const match = document.cookie.split("; ").find((row) => row.startsWith("pelitos_citas_bkp="));
+                if (!match) return [];
+                const decoded = decodeURIComponent(match.split("=").slice(1).join("="));
+                const parsed = JSON.parse(decoded);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {}
+            return [];
+        }
+
+        function writeCookieStore(list) {
+            try {
+                const serialized = encodeURIComponent(JSON.stringify(list));
+                if (serialized.length < 3600) {
+                    document.cookie = `pelitos_citas_bkp=${serialized}; path=/; max-age=2592000; SameSite=Lax`;
+                }
+            } catch (e) {}
+        }
+
+        function mergeAppointmentLists(primaryList, secondaryList) {
+            const map = new Map();
+            [...(Array.isArray(primaryList) ? primaryList : []), ...(Array.isArray(secondaryList) ? secondaryList : [])].forEach((item) => {
+                if (!item) return;
+                const key = item.id || `${item.appointmentDate}_${item.appointmentTime}_${item.clientPhone}_${item.clientName}`;
+                const existing = map.get(key);
+                if (!existing || (item.createdAt || 0) >= (existing.createdAt || 0)) {
+                    map.set(key, { ...existing, ...item, id: key });
+                }
+            });
+            return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
         function loadAppointmentsFromDB() {
+            let localList = [];
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        appointmentsList = parsed;
-                        appointmentsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                        renderTable(appointmentsList);
-                        return;
-                    }
+                    if (Array.isArray(parsed)) localList = parsed;
                 }
             } catch (e) {}
-            appointmentsList = readWindowNameStore();
-            appointmentsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            const nameList = readWindowNameStore();
+            const cookieList = readCookieStore();
+
+            appointmentsList = mergeAppointmentLists(mergeAppointmentLists(localList, nameList), cookieList);
             renderTable(appointmentsList);
         }
 
@@ -240,6 +309,7 @@
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
             } catch (e) {}
             writeWindowNameStore(list);
+            writeCookieStore(list);
             if (notifyChannel && syncChannel) {
                 try {
                     syncChannel.postMessage({ type: "APPOINTMENT_ADDED", data: list });
@@ -293,7 +363,7 @@
                     <tr class="hover:bg-brand-light/40 transition">
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="font-extrabold text-brand-dark">${escapeHtml(item.appointmentDate)}</div>
-                            <div class="text-xs text-brand-teal font-bold">${escapeHtml(item.appointmentTime)} hrs</div>
+                            <div class="text-xs text-brand-teal font-bold">${escapeHtml(item.appointmentTime)} hrs${item.durationMinutes ? ` (${item.durationMinutes} min)` : ""}</div>
                         </td>
                         <td class="py-3.5 px-4 font-extrabold">${escapeHtml(item.clientName)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
@@ -329,6 +399,16 @@
 
         window.refreshAppointments = function() {
             loadAppointmentsFromDB();
+            if (typeof window.triggerCloudRefresh === "function") {
+                window.triggerCloudRefresh();
+            }
+        };
+
+        window.applyCloudAppointments = function(cloudList) {
+            if (!Array.isArray(cloudList)) return;
+            appointmentsList = [...cloudList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveAppointmentsToDB(appointmentsList, false);
+            renderTable(appointmentsList);
         };
 
         adminSearchInput.addEventListener("input", () => renderTable(appointmentsList));
@@ -345,6 +425,9 @@
             if (target) {
                 target.status = newStatus;
                 saveAppointmentsToDB(appointmentsList, true);
+                if (typeof window.updateCloudAppointmentStatus === "function") {
+                    window.updateCloudAppointmentStatus(id, newStatus).catch(() => {});
+                }
                 renderTable(appointmentsList);
             }
         };
@@ -369,6 +452,9 @@
             closeDeleteModal();
             appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
             saveAppointmentsToDB(appointmentsList, true);
+            if (typeof window.deleteCloudAppointment === "function") {
+                window.deleteCloudAppointment(idToDelete).catch(() => {});
+            }
             renderTable(appointmentsList);
         });
 
@@ -401,6 +487,81 @@
         };
 
         loadAppointmentsFromDB();
+    </script>
+
+    <!-- ==================== SINCRONIZACIÓN CON BASE EN LA NUBE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, updateDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const cloudStatusEl = document.getElementById("admin-cloud-status");
+
+        try {
+            if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                const appId = typeof __app_id !== "undefined" ? __app_id : "pelitos-y-colitas-oh-my-dog";
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (user) {
+                    const citasCollection = collection(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas");
+
+                    window.updateCloudAppointmentStatus = async function(id, newStatus) {
+                        if (!auth.currentUser) return;
+                        const docRef = doc(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas", id);
+                        await updateDoc(docRef, { status: newStatus });
+                    };
+
+                    window.deleteCloudAppointment = async function(id) {
+                        if (!auth.currentUser) return;
+                        const docRef = doc(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas", id);
+                        await deleteDoc(docRef);
+                    };
+
+                    window.triggerCloudRefresh = async function() {
+                        if (!auth.currentUser) return;
+                        const snap = await getDocs(citasCollection);
+                        const list = [];
+                        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                        window.applyCloudAppointments(list);
+                    };
+
+                    onSnapshot(
+                        citasCollection,
+                        (snapshot) => {
+                            const cloudList = [];
+                            snapshot.forEach((docSnap) => {
+                                cloudList.push({ id: docSnap.id, ...docSnap.data() });
+                            });
+                            window.applyCloudAppointments(cloudList);
+                            if (cloudStatusEl) {
+                                cloudStatusEl.textContent = "Conectado en tiempo real a la nube: las citas registradas desde cualquier celular aparecen aquí.";
+                            }
+                        },
+                        () => {
+                            if (cloudStatusEl) {
+                                cloudStatusEl.textContent = "Mostrando datos guardados en el dispositivo (respaldo local activo).";
+                            }
+                        }
+                    );
+                }
+            } else if (cloudStatusEl) {
+                cloudStatusEl.textContent = "Modo local activo: cuando publiques en un entorno con nube configurada, sincronizará entre dispositivos.";
+            }
+        } catch (err) {
+            if (cloudStatusEl) {
+                cloudStatusEl.textContent = "Mostrando respaldo local activo.";
+            }
+        }
     </script>
 </body>
 </html>
