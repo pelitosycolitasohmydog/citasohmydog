@@ -128,6 +128,7 @@
                         <option value="Todas">Todos los estados</option>
                         <option value="Pendiente">Solo Pendientes</option>
                         <option value="Completada">Solo Completadas</option>
+                        <option value="No asistió">Solo No asistió</option>
                     </select>
                 </div>
             </div>
@@ -353,14 +354,19 @@
             }
 
             tableBody.innerHTML = filteredItems.map((item) => {
-                const isCompleted = item.status === "Completada";
+                const currentStatus = item.status || "Pendiente";
+                const isCompleted = currentStatus === "Completada";
+                const isNoShow = currentStatus === "No asistió";
                 const petDisplay = item.petName ? `${escapeHtml(item.petName)} (${escapeHtml(item.petBreed)})` : escapeHtml(item.petBreed);
-                const statusBadge = isCompleted
-                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-green-100 text-green-700"><i class="fa-solid fa-circle-check"></i> Completada</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800"><i class="fa-solid fa-clock"></i> Pendiente</span>`;
+                let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800"><i class="fa-solid fa-clock"></i> Pendiente</span>`;
+                if (isCompleted) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-green-100 text-green-700"><i class="fa-solid fa-circle-check"></i> Completada</span>`;
+                } else if (isNoShow) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700"><i class="fa-solid fa-user-xmark"></i> No asistió (Horario libre)</span>`;
+                }
 
                 return `
-                    <tr class="hover:bg-brand-light/40 transition">
+                    <tr class="hover:bg-brand-light/40 transition ${isNoShow ? "opacity-80" : ""}">
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="font-extrabold text-brand-dark">${escapeHtml(item.appointmentDate)}</div>
                             <div class="text-xs text-brand-teal font-bold">${escapeHtml(item.appointmentTime)} hrs${item.durationMinutes ? ` (${item.durationMinutes} min)` : ""}</div>
@@ -384,6 +390,11 @@
                                     title="${isCompleted ? "Marcar como Pendiente" : "Marcar como Completada"}"
                                     class="p-2 rounded-lg ${isCompleted ? "bg-amber-100 text-amber-700 hover:bg-amber-200" : "bg-green-100 text-green-700 hover:bg-green-200"} transition">
                                     <i class="fa-solid ${isCompleted ? "fa-rotate-left" : "fa-check"}"></i>
+                                </button>
+                                <button type="button" onclick="toggleStatus('${escapeHtml(item.id)}', '${isNoShow ? "Pendiente" : "No asistió"}')" 
+                                    title="${isNoShow ? "Restaurar como Pendiente" : "Marcar como No asistió y liberar horario"}"
+                                    class="p-2 rounded-lg ${isNoShow ? "bg-brand-light text-brand-dark hover:bg-brand-pastel" : "bg-rose-100 text-rose-700 hover:bg-rose-200"} transition">
+                                    <i class="fa-solid ${isNoShow ? "fa-calendar-plus" : "fa-user-xmark"}"></i>
                                 </button>
                                 <button type="button" onclick="openDeleteModal('${escapeHtml(item.id)}')" 
                                     title="Eliminar cita"
