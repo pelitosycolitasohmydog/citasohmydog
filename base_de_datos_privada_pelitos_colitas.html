@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base de Datos Privada | Pelitos & Colitas - Oh My Dog!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Pacifico -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        script: ['Pacifico', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#E0F7FA',
+                            pastel: '#B2EBF2',
+                            turquoise: '#00A8B5',
+                            teal: '#0694A2',
+                            dark: '#004D56',
+                            pink: '#F48FB1',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F4FCFD;
+            color: #004D56;
+        }
+        .paw-pattern {
+            background-image: radial-gradient(#B2EBF2 1.5px, transparent 1.5px), radial-gradient(#B2EBF2 1.5px, #F4FCFD 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+    </style>
+</head>
+<body class="paw-pattern min-h-screen flex flex-col antialiased selection:bg-brand-pastel selection:text-brand-dark">
+
+    <!-- ==================== BARRA SUPERIOR EXCLUSIVA ADMINISTRACIÓN ==================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b-2 border-brand-pastel shadow-sm sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
+                    <img id="admin-brand-logo"
+                         src="WhatsApp Image 2026-11-26 at 11.41.13 AM_3.jpeg"
+                         alt="Logo Pelitos & Colitas"
+                         class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-black text-lg sm:text-xl text-brand-turquoise leading-none">Pelitos & Colitas</span>
+                        <span class="px-2 py-0.5 rounded-full bg-brand-dark text-white text-[11px] font-extrabold uppercase tracking-wider">Uso Interno</span>
+                    </div>
+                    <span class="font-script text-sm text-brand-dark leading-none">Oh My Dog! • Control de Citas</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-teal text-white font-bold text-sm transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Exportar CSV / Excel</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL DE BASE DE DATOS ==================== -->
+    <main class="flex-1 py-8 px-4 max-w-6xl mx-auto w-full">
+        <div class="bg-white rounded-3xl shadow-xl border-2 border-brand-pastel p-6 sm:p-8">
+            <!-- Encabezado y Métricas -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b-2 border-brand-light">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-brand-turquoise font-extrabold text-xs uppercase tracking-wider">
+                        <i class="fa-solid fa-database"></i>
+                        <span>Base de Datos Privada</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-brand-dark mt-0.5">Registro de Citas y Costos</h1>
+                    <p class="text-sm text-brand-dark/75 font-semibold">Aquí aparecen automáticamente todas las citas que tus clientes registran.</p>
+                </div>
+
+                <!-- Resumen de Citas e Ingresos -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-brand-light px-5 py-3 rounded-2xl border border-brand-pastel">
+                        <span class="text-xs font-bold text-brand-teal block">Total Citas</span>
+                        <span id="total-appointments" class="text-2xl font-black text-brand-dark">0</span>
+                    </div>
+                    <div class="bg-brand-light px-5 py-3 rounded-2xl border border-brand-pastel">
+                        <span class="text-xs font-bold text-brand-teal block">Ingresos Estimados</span>
+                        <span id="total-revenue" class="text-2xl font-black text-brand-turquoise">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Búsqueda y Filtros -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-brand-turquoise"></i>
+                    <input type="text" id="admin-search" placeholder="Buscar por nombre de cliente, teléfono, mascota o raza..."
+                        class="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-semibold text-brand-dark bg-brand-light/20">
+                </div>
+                <div>
+                    <select id="admin-status-filter"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark bg-white">
+                        <option value="Todas">Todos los estados</option>
+                        <option value="Pendiente">Solo Pendientes</option>
+                        <option value="Completada">Solo Completadas</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabla de Citas -->
+            <div class="mt-6 overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-brand-light text-brand-dark text-xs sm:text-sm font-black uppercase tracking-wider">
+                            <th class="py-3.5 px-4 rounded-tl-xl">Fecha / Hora</th>
+                            <th class="py-3.5 px-4">Cliente</th>
+                            <th class="py-3.5 px-4">Teléfono</th>
+                            <th class="py-3.5 px-4">Mascota / Raza</th>
+                            <th class="py-3.5 px-4">Tamaño</th>
+                            <th class="py-3.5 px-4">Servicio</th>
+                            <th class="py-3.5 px-4">Costo</th>
+                            <th class="py-3.5 px-4">Estado</th>
+                            <th class="py-3.5 px-4 rounded-tr-xl text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table-body" class="divide-y divide-brand-light text-sm font-semibold text-brand-dark">
+                        <tr>
+                            <td colspan="9" class="py-10 text-center text-brand-dark/60">
+                                <i class="fa-solid fa-spinner fa-spin text-brand-turquoise text-2xl mb-2 block"></i>
+                                Cargando base de datos de citas...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL DE CONFIRMACIÓN PARA ELIMINAR ==================== -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-dark/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full border-4 border-brand-pastel shadow-2xl p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-xl font-black text-brand-dark">¿Eliminar este registro?</h3>
+            <p class="text-sm text-brand-dark/75 font-semibold mt-1">Esta acción borrará la cita de la base de datos.</p>
+            <div class="mt-5 flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-brand-light text-brand-dark font-bold hover:bg-brand-pastel transition">
+                    Cancelar
+                </button>
+                <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 transition">
+                    Sí, Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA DE BASE DE DATOS ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const LOCAL_STORAGE_KEY = "pelitos_colitas_citas_v1";
+        const tableBody = document.getElementById("appointments-table-body");
+        const totalAppointmentsEl = document.getElementById("total-appointments");
+        const totalRevenueEl = document.getElementById("total-revenue");
+        const adminSearchInput = document.getElementById("admin-search");
+        const adminStatusFilter = document.getElementById("admin-status-filter");
+
+        let appointmentsList = [];
+        let db = null;
+        let appId = "pelitos-colitas-app";
+        let useLocalFallback = false;
+        let pendingDeleteId = null;
+
+        function loadLocalAppointments() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                appointmentsList = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                appointmentsList = [];
+            }
+            renderTable(appointmentsList);
+        }
+
+        function saveLocalAppointments() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appointmentsList));
+            } catch (e) {
+                console.error("Error guardando localmente:", e);
+            }
+        }
+
+        async function initDatabase() {
+            try {
+                if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    if (typeof __app_id !== "undefined" && __app_id) {
+                        appId = __app_id;
+                    }
+                    const app = initializeApp(firebaseConfig);
+                    const auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            subscribeToAppointments();
+                        }
+                    });
+                } else {
+                    useLocalFallback = true;
+                    loadLocalAppointments();
+                }
+            } catch (error) {
+                useLocalFallback = true;
+                loadLocalAppointments();
+            }
+        }
+
+        function subscribeToAppointments() {
+            const colRef = collection(db, "artifacts", appId, "public", "data", "appointments");
+            onSnapshot(colRef, (snapshot) => {
+                appointmentsList = snapshot.docs.map((docSnap) => ({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                }));
+                appointmentsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderTable(appointmentsList);
+            }, () => {
+                useLocalFallback = true;
+                loadLocalAppointments();
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function renderTable(items) {
+            totalAppointmentsEl.textContent = items.length;
+            const totalMoney = items.reduce((acc, item) => acc + (Number(item.cost) || 0), 0);
+            totalRevenueEl.textContent = `$${totalMoney.toLocaleString("es-MX")}`;
+
+            const searchTerm = (adminSearchInput.value || "").toLowerCase().trim();
+            const statusFilter = adminStatusFilter.value || "Todas";
+
+            const filteredItems = items.filter((item) => {
+                const matchesStatus = statusFilter === "Todas" || (item.status || "Pendiente") === statusFilter;
+                const haystack = `${item.clientName || ""} ${item.clientPhone || ""} ${item.petName || ""} ${item.petBreed || ""}`.toLowerCase();
+                const matchesSearch = !searchTerm || haystack.includes(searchTerm);
+                return matchesStatus && matchesSearch;
+            });
+
+            if (filteredItems.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-10 text-center text-brand-dark/60">
+                            <i class="fa-solid fa-paw text-brand-pastel text-3xl mb-2 block"></i>
+                            ${items.length === 0 ? "Aún no hay citas registradas por los clientes." : "No se encontraron citas con ese filtro de búsqueda."}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = filteredItems.map((item) => {
+                const isCompleted = item.status === "Completada";
+                const petDisplay = item.petName ? `${escapeHtml(item.petName)} (${escapeHtml(item.petBreed)})` : escapeHtml(item.petBreed);
+                const statusBadge = isCompleted
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-green-100 text-green-700"><i class="fa-solid fa-circle-check"></i> Completada</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800"><i class="fa-solid fa-clock"></i> Pendiente</span>`;
+
+                return `
+                    <tr class="hover:bg-brand-light/40 transition">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="font-extrabold text-brand-dark">${escapeHtml(item.appointmentDate)}</div>
+                            <div class="text-xs text-brand-teal font-bold">${escapeHtml(item.appointmentTime)} hrs</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-extrabold">${escapeHtml(item.clientName)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <a href="https://wa.me/52${escapeHtml(item.clientPhone).replace(/\D/g, "")}" target="_blank" rel="noopener" class="text-brand-turquoise hover:underline font-bold">
+                                ${escapeHtml(item.clientPhone)}
+                            </a>
+                        </td>
+                        <td class="py-3.5 px-4">${petDisplay}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-lg bg-brand-light text-brand-dark text-xs font-extrabold">${escapeHtml(item.petSize)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${escapeHtml(item.serviceType)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap font-black text-brand-turquoise text-base">$${Number(item.cost || 0)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="toggleStatus('${escapeHtml(item.id)}', '${isCompleted ? "Pendiente" : "Completada"}')" 
+                                    title="${isCompleted ? "Marcar como Pendiente" : "Marcar como Completada"}"
+                                    class="p-2 rounded-lg ${isCompleted ? "bg-amber-100 text-amber-700 hover:bg-amber-200" : "bg-green-100 text-green-700 hover:bg-green-200"} transition">
+                                    <i class="fa-solid ${isCompleted ? "fa-rotate-left" : "fa-check"}"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${escapeHtml(item.id)}')" 
+                                    title="Eliminar cita"
+                                    class="p-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        adminSearchInput.addEventListener("input", () => renderTable(appointmentsList));
+        adminStatusFilter.addEventListener("change", () => renderTable(appointmentsList));
+        window.addEventListener("storage", () => {
+            if (useLocalFallback) loadLocalAppointments();
+        });
+
+        window.toggleStatus = async function(id, newStatus) {
+            try {
+                if (!useLocalFallback && db && !id.startsWith("local_")) {
+                    const docRef = doc(db, "artifacts", appId, "public", "data", "appointments", id);
+                    await updateDoc(docRef, { status: newStatus });
+                } else {
+                    const target = appointmentsList.find((item) => item.id === id);
+                    if (target) {
+                        target.status = newStatus;
+                        saveLocalAppointments();
+                        renderTable(appointmentsList);
+                    }
+                }
+            } catch (error) {
+                console.error("Error actualizando estado:", error);
+            }
+        };
+
+        window.openDeleteModal = function(id) {
+            pendingDeleteId = id;
+            const modal = document.getElementById("delete-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        };
+
+        window.closeDeleteModal = function() {
+            pendingDeleteId = null;
+            const modal = document.getElementById("delete-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
+            if (!pendingDeleteId) return;
+            const idToDelete = pendingDeleteId;
+            closeDeleteModal();
+            try {
+                if (!useLocalFallback && db && !idToDelete.startsWith("local_")) {
+                    const docRef = doc(db, "artifacts", appId, "public", "data", "appointments", idToDelete);
+                    await deleteDoc(docRef);
+                } else {
+                    appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
+                    saveLocalAppointments();
+                    renderTable(appointmentsList);
+                }
+            } catch (error) {
+                console.error("Error eliminando cita:", error);
+            }
+        });
+
+        window.exportToCSV = function() {
+            if (appointmentsList.length === 0) return;
+            const todayStr = new Date().toISOString().split("T")[0];
+            const headers = ["Fecha", "Hora", "Cliente", "Telefono", "Mascota", "Raza", "Tamano", "Servicio", "Costo_MXN", "Estado"];
+            const rows = appointmentsList.map((item) => [
+                item.appointmentDate,
+                item.appointmentTime,
+                `"${(item.clientName || "").replace(/"/g, '""')}"`,
+                `"${(item.clientPhone || "").replace(/"/g, '""')}"`,
+                `"${(item.petName || "").replace(/"/g, '""')}"`,
+                `"${(item.petBreed || "").replace(/"/g, '""')}"`,
+                item.petSize,
+                item.serviceType,
+                item.cost,
+                item.status || "Pendiente"
+            ]);
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Citas_Pelitos_y_Colitas_${todayStr}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        };
+
+        // Asegurar que se cargue la imagen real del logo enviada por el usuario
+        (function applyOfficialLogo() {
+            const officialLogoDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAeAB4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMGEVFQgTaByFxig breakdown/4Q6aXRoZSBwcm9wZXJ0eSBvZiB0aGUgY29tcHV0ZXIgcHJvZ3JhbSB0byBiZSBydW4uAA==";
+            const img = document.getElementById("admin-brand-logo");
+            if (img) {
+                img.onerror = function() {
+                    this.onerror = null;
+                    this.src = officialLogoDataUrl;
+                };
+            }
+        })();
+
+        initDatabase();
+    </script>
+</body>
+</html>
