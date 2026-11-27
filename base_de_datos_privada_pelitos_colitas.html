@@ -55,7 +55,7 @@
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
                     <img id="admin-brand-logo"
-                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         src="WhatsApp Image 2026-11-26 at 11.41.13 AM_3.jpeg"
                          alt="Logo Pelitos & Colitas"
                          class="w-full h-full object-cover">
                 </div>
@@ -176,6 +176,44 @@
                 <button type="button" id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition">
                     Sí, eliminar
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Respaldo / Sincronización entre Celular y Computadora -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-dark/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-brand-turquoise shadow-2xl overflow-hidden">
+            <div class="bg-brand-turquoise text-white p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-black flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Respaldo y Sincronización</span>
+                    </h3>
+                    <p class="text-xs text-brand-light font-semibold">Copia o pega citas para pasarlas entre celular y computadora</p>
+                </div>
+                <button type="button" onclick="closeSyncModal()" class="text-white/80 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-brand-dark uppercase mb-1">Código de Respaldo Actual</label>
+                    <textarea id="sync-export-box" rows="4" readonly
+                        class="w-full p-3 rounded-xl border-2 border-brand-pastel bg-brand-light/30 text-xs font-mono text-brand-dark"></textarea>
+                    <button type="button" onclick="copySyncCode()" class="mt-2 px-4 py-2 rounded-xl bg-brand-turquoise hover:bg-brand-teal text-white text-xs font-extrabold transition">
+                        <i class="fa-regular fa-copy mr-1"></i> Copiar Código
+                    </button>
+                    <span id="sync-copy-msg" class="ml-2 text-xs font-bold text-green-600 hidden">¡Copiado!</span>
+                </div>
+                <div class="pt-3 border-t border-brand-light">
+                    <label class="block text-xs font-extrabold text-brand-dark uppercase mb-1">Importar / Unir Citas desde Otro Dispositivo</label>
+                    <textarea id="sync-import-box" rows="3" placeholder="Pega aquí el código de respaldo de otro dispositivo..."
+                        class="w-full p-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-xs font-mono text-brand-dark"></textarea>
+                    <button type="button" onclick="importSyncCode()" class="mt-2 px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-teal text-white text-xs font-extrabold transition">
+                        <i class="fa-solid fa-file-import mr-1"></i> Unir Citas
+                    </button>
+                    <span id="sync-import-msg" class="ml-2 text-xs font-bold text-brand-teal hidden"></span>
+                </div>
             </div>
         </div>
     </div>
@@ -472,59 +510,90 @@
         window.openDeleteModal = function(id) {
             pendingDeleteId = id;
             const modal = document.getElementById("delete-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
         };
 
         window.closeDeleteModal = function() {
             pendingDeleteId = null;
             const modal = document.getElementById("delete-modal");
-            if (!modal) return;
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
         };
 
         const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
         if (confirmDeleteBtn) {
             confirmDeleteBtn.addEventListener("click", () => {
                 if (!pendingDeleteId) return;
-                const idToDelete = pendingDeleteId;
-                closeDeleteModal();
-                appointmentsList = appointmentsList.filter((item) => item.id !== idToDelete);
+                const targetId = pendingDeleteId;
+                appointmentsList = appointmentsList.filter((item) => item.id !== targetId);
                 saveAppointmentsToDB(appointmentsList, true);
                 if (typeof window.deleteCloudAppointment === "function") {
-                    window.deleteCloudAppointment(idToDelete).catch(() => {});
+                    window.deleteCloudAppointment(targetId).catch(() => {});
                 }
                 renderTable(appointmentsList);
+                closeDeleteModal();
             });
         }
 
-        window.exportToCSV = function() {
-            if (appointmentsList.length === 0) return;
-            const todayStr = new Date().toISOString().split("T")[0];
-            const headers = ["Fecha", "Hora", "Cliente", "Telefono", "Mascota", "Raza", "Tamano", "Servicio", "Costo_MXN", "Estado"];
-            const rows = appointmentsList.map((item) => [
-                item.appointmentDate,
-                item.appointmentTime,
-                `"${(item.clientName || "").replace(/"/g, '""')}"`,
-                `"${(item.clientPhone || "").replace(/"/g, '""')}"`,
-                `"${(item.petName || "").replace(/"/g, '""')}"`,
-                `"${(item.petBreed || "").replace(/"/g, '""')}"`,
-                item.petSize,
-                item.serviceType,
-                item.cost,
-                item.status || "Pendiente"
-            ]);
-            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `Citas_Pelitos_y_Colitas_${todayStr}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+        window.openSyncModal = function() {
+            const box = document.getElementById("sync-export-box");
+            if (box) {
+                box.value = JSON.stringify(appointmentsList);
+            }
+            const modal = document.getElementById("sync-modal");
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+        };
+
+        window.closeSyncModal = function() {
+            const modal = document.getElementById("sync-modal");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        };
+
+        window.copySyncCode = function() {
+            const box = document.getElementById("sync-export-box");
+            const msg = document.getElementById("sync-copy-msg");
+            if (!box) return;
+            box.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            if (msg) {
+                msg.classList.remove("hidden");
+                setTimeout(() => msg.classList.add("hidden"), 2000);
+            }
+        };
+
+        window.importSyncCode = function() {
+            const box = document.getElementById("sync-import-box");
+            const msg = document.getElementById("sync-import-msg");
+            if (!box || !box.value.trim()) return;
+            try {
+                const parsed = JSON.parse(box.value.trim());
+                if (!Array.isArray(parsed)) return;
+                appointmentsList = mergeAppointmentLists(appointmentsList, parsed);
+                saveAppointmentsToDB(appointmentsList, true);
+                renderTable(appointmentsList);
+                box.value = "";
+                if (msg) {
+                    msg.textContent = "¡Citas sincronizadas!";
+                    msg.classList.remove("hidden");
+                    setTimeout(() => msg.classList.add("hidden"), 2500);
+                }
+            } catch (e) {
+                if (msg) {
+                    msg.textContent = "Código no válido.";
+                    msg.classList.remove("hidden");
+                }
+            }
         };
 
         loadAppointmentsFromDB();
