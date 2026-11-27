@@ -66,7 +66,7 @@
             <a href="#inicio" class="flex items-center gap-3 group text-left">
                 <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform flex-shrink-0">
                     <img id="nav-brand-logo"
-                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         src="/img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                          alt="Logo Pelitos & Colitas - Oh My Dog!"
                          class="w-full h-full object-cover">
                 </div>
@@ -101,7 +101,7 @@
                 <div class="w-60 h-60 sm:w-72 sm:h-72 flex-shrink-0 animate-float">
                     <div class="w-full h-full rounded-full bg-white p-1.5 shadow-xl border-4 border-brand-turquoise overflow-hidden flex items-center justify-center relative">
                         <img id="hero-brand-logo"
-                         src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         src="/img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                              alt="Logo Oficial Pelitos & Colitas - Oh My Dog!"
                              class="w-full h-full object-contain rounded-full">
                     </div>
@@ -561,6 +561,9 @@
         // Memoria en sesión sincronizada únicamente desde la nube (sin localStorage ni cookies)
         let cloudAppointmentsCache = [];
         let cloudSaveFunction = null;
+        const sessionChannel = (typeof BroadcastChannel !== "undefined")
+            ? new BroadcastChannel("pelitos_colitas_session_channel")
+            : null;
 
         window.registerCloudSaver = function(fn) {
             cloudSaveFunction = fn;
@@ -578,6 +581,11 @@
         function saveAppointmentToDB(appointmentData) {
             cloudAppointmentsCache = [appointmentData, ...cloudAppointmentsCache];
             renderAvailableSlots();
+            if (sessionChannel) {
+                try {
+                    sessionChannel.postMessage({ type: "NEW_APPOINTMENT", cita: appointmentData });
+                } catch (e) {}
+            }
             if (typeof cloudSaveFunction === "function") {
                 cloudSaveFunction(appointmentData).catch((err) => {
                     console.warn("Error al guardar cita en la nube:", err);
