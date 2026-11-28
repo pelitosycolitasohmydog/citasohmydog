@@ -57,7 +57,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
             <a href="#" class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
-                    <img src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                        <img src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                          alt="Logo Pelitos & Colitas"
                          class="w-full h-full object-cover">
@@ -98,7 +98,6 @@
                         Cuidado, amor y estilo para <span class="text-brand-turquoise">tu mejor amigo</span>
                     </h1>
                     <p class="text-brand-dark/80 font-semibold text-base">
-                        Baño, corte de pelo, limpieza de oídos, corte de uñas y cepillado. ¡Todos nuestros servicios incluyen perfume y pañuelo!
                     </p>
                     <div class="flex flex-wrap gap-3 pt-1">
                         <a href="#agendar" class="px-6 py-3.5 rounded-2xl bg-brand-turquoise hover:bg-brand-teal text-white font-black text-base shadow-md transition flex items-center gap-2">
@@ -117,7 +116,7 @@
 
                 <div class="bg-gradient-to-br from-brand-light via-brand-pastel/60 to-brand-turquoise/20 p-8 sm:p-10 flex flex-col items-center justify-center text-center h-full">
                     <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-white p-1.5 shadow-xl border-4 border-brand-turquoise overflow-hidden flex items-center justify-center">
-                    <img src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                        <img src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
                              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                              alt="Pelitos & Colitas - Oh My Dog!"
                              class="w-full h-full object-cover rounded-full">
@@ -322,10 +321,15 @@
                     </div>
                     <input type="hidden" id="appointment-time" required>
                     <div id="time-slots-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
-                    <p id="time-slot-help" class="text-xs text-brand-dark/70 font-semibold mt-2">
-                        <i class="fa-solid fa-circle-info text-brand-turquoise mr-1"></i>
-                        Selecciona uno de los horarios disponibles. Te confirmaremos disponibilidad por WhatsApp.
-                    </p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <p id="time-slot-help" class="text-xs text-brand-dark/70 font-semibold">
+                            <i class="fa-solid fa-circle-info text-brand-turquoise mr-1"></i>
+                            Selecciona uno de los horarios disponibles. Los horarios apartados en esta sesión se bloquean automáticamente.
+                        </p>
+                        <button type="button" id="unlock-slots-btn" onclick="unlockSessionSlots()" class="hidden text-xs font-extrabold text-brand-turquoise hover:underline">
+                            Desbloquear horarios de esta sesión
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Notas adicionales -->
@@ -450,6 +454,8 @@
         };
 
         const SLOT_INTERVAL_MINUTES = 30;
+        // Registro en memoria (solo durante la sesión actual, sin localStorage ni base de datos)
+        const bookedSessionSlots = {};
 
         const serviceSelect = document.getElementById("service-type");
         const sizeSelect = document.getElementById("pet-size");
@@ -459,6 +465,7 @@
         const timeInput = document.getElementById("appointment-time");
         const timeSlotsGrid = document.getElementById("time-slots-grid");
         const scheduleHoursLabel = document.getElementById("schedule-hours-label");
+        const unlockSlotsBtn = document.getElementById("unlock-slots-btn");
         const form = document.getElementById("appointment-form");
         const modal = document.getElementById("confirmation-modal");
         const modalSummary = document.getElementById("modal-summary");
@@ -511,20 +518,39 @@
             const now = new Date();
             const currentToday = getTodayLocalString();
             const nowMinutes = now.getHours() * 60 + now.getMinutes();
+            const bookedForDate = bookedSessionSlots[selectedDate] || [];
+
+            if (unlockSlotsBtn) {
+                if (bookedForDate.length > 0) {
+                    unlockSlotsBtn.classList.remove("hidden");
+                } else {
+                    unlockSlotsBtn.classList.add("hidden");
+                }
+            }
 
             const slots = [];
             for (let mins = hours.start; mins < hours.end; mins += SLOT_INTERVAL_MINUTES) {
                 const timeStr = formatMinutesToTime(mins);
                 const isPast = selectedDate === currentToday && mins <= nowMinutes;
-                slots.push({ timeStr, isPast });
+                const isBooked = bookedForDate.includes(timeStr);
+                slots.push({ timeStr, isPast, isBooked });
             }
 
             if (timeInput.value) {
-                const stillValid = slots.some((s) => s.timeStr === timeInput.value && !s.isPast);
+                const stillValid = slots.some((s) => s.timeStr === timeInput.value && !s.isPast && !s.isBooked);
                 if (!stillValid) timeInput.value = "";
             }
 
             timeSlotsGrid.innerHTML = slots.map((slot) => {
+                if (slot.isBooked) {
+                    return `
+                        <button type="button" disabled
+                            class="py-2.5 px-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-400 text-xs sm:text-sm font-extrabold cursor-not-allowed line-through"
+                            title="Horario apartado">
+                            ${slot.timeStr}
+                        </button>
+                    `;
+                }
                 if (slot.isPast) {
                     return `
                         <button type="button" disabled
@@ -545,6 +571,12 @@
                 `;
             }).join("");
         }
+
+        window.unlockSessionSlots = function() {
+            const selectedDate = dateInput.value || todayStr;
+            delete bookedSessionSlots[selectedDate];
+            renderAvailableSlots();
+        };
 
         window.selectTimeSlot = function(timeStr) {
             timeInput.value = timeStr;
@@ -631,6 +663,16 @@
             ].filter(Boolean);
 
             const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageLines.join("\n"))}`;
+
+            // Bloquea el horario elegido en la sesión actual para esa fecha
+            if (!bookedSessionSlots[appointmentDate]) {
+                bookedSessionSlots[appointmentDate] = [];
+            }
+            if (!bookedSessionSlots[appointmentDate].includes(appointmentTime)) {
+                bookedSessionSlots[appointmentDate].push(appointmentTime);
+            }
+            timeInput.value = "";
+            renderAvailableSlots();
 
             modalSummary.innerHTML = `
                 <div><strong>Cliente:</strong> ${clientName}</div>
