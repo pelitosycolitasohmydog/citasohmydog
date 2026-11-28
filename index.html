@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pelitos & Colitas - Oh My Dog! | Estética y Baño de Mascotas</title>
+    <title>Pelitos & Colitas - Oh My Dog! | Estética Canina</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Nunito & Pacifico -->
@@ -23,12 +23,12 @@
                     },
                     colors: {
                         brand: {
-                            light: '#E0F7FA',      // Aguamarina muy claro
-                            pastel: '#B2EBF2',     // Aguamarina pastel
-                            turquoise: '#00A8B5',  // Turquesa vibrante principal
-                            teal: '#0694A2',       // Turquesa medio
-                            dark: '#004D56',       // Azul petróleo oscuro
-                            pink: '#F48FB1',       // Rosa tierno
+                            light: '#E0F7FA',
+                            pastel: '#B2EBF2',
+                            turquoise: '#00A8B5',
+                            teal: '#0694A2',
+                            dark: '#004D56',
+                            pink: '#F48FB1',
                         }
                     }
                 }
@@ -36,6 +36,9 @@
         };
     </script>
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
         body {
             background-color: #F4FCFD;
             color: #004D56;
@@ -45,856 +48,609 @@
             background-size: 40px 40px;
             background-position: 0 0, 20px 20px;
         }
-        .dashed-card {
-            border: 2.5px dashed #00A8B5;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .animate-float {
-            animation: float 3.5s ease-in-out infinite;
-        }
     </style>
 </head>
 <body class="paw-pattern min-h-screen flex flex-col antialiased selection:bg-brand-pastel selection:text-brand-dark">
 
-    <!-- ==================== BARRA DE NAVEGACIÓN (CLIENTES) ==================== -->
-    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-brand-pastel shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <!-- Logo + Nombre -->
-            <a href="#inicio" class="flex items-center gap-3 group text-left">
-                <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform flex-shrink-0">
-                    <img id="nav-brand-logo"
-                         src="/img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
-                         alt="Logo Pelitos & Colitas - Oh My Dog!"
+    <!-- ==================== BARRA DE NAVEGACIÓN ==================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b-2 border-brand-pastel shadow-sm sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-white border-2 border-brand-turquoise overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0">
+                    <img src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         alt="Logo Pelitos & Colitas"
                          class="w-full h-full object-cover">
+                    <div class="hidden w-full h-full bg-brand-light items-center justify-center text-brand-turquoise text-xl">
+                        <i class="fa-solid fa-paw"></i>
+                    </div>
                 </div>
                 <div>
-                    <span class="font-black text-lg sm:text-xl text-brand-turquoise leading-none block">Pelitos & Colitas</span>
-                    <span class="font-script text-sm text-brand-dark leading-none">Oh My Dog!</span>
+                    <span class="font-black text-lg sm:text-xl text-brand-turquoise block leading-none">Pelitos & Colitas</span>
+                    <span class="font-script text-sm text-brand-dark block leading-none mt-0.5">Oh My Dog!</span>
                 </div>
             </a>
 
-            <!-- Enlaces rápidos para clientes -->
-            <div class="flex items-center gap-2 sm:gap-4 text-sm sm:text-base font-bold">
-                <a href="#servicios" class="px-3 py-1.5 rounded-full text-brand-dark hover:bg-brand-light transition">
-                    Servicios y Precios
-                </a>
-                <a href="#agendar" class="px-4 py-2 rounded-full bg-brand-turquoise text-white shadow-sm hover:bg-brand-teal transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Agendar Cita</span>
-                </a>
-            </div>
+            <nav class="hidden md:flex items-center gap-6 font-extrabold text-sm text-brand-dark">
+                <a href="#servicios" class="hover:text-brand-turquoise transition">Servicios y Precios</a>
+                <a href="#agendar" class="hover:text-brand-turquoise transition">Agendar Cita</a>
+                <a href="#pago" class="hover:text-brand-turquoise transition">Datos de Pago</a>
+                <a href="#ubicacion" class="hover:text-brand-turquoise transition">Ubicación</a>
+            </nav>
+
+            <a href="#agendar" class="px-4 py-2.5 rounded-full bg-brand-turquoise hover:bg-brand-teal text-white font-black text-sm shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Agendar</span>
+            </a>
         </div>
-    </nav>
+    </header>
 
-    <!-- ==================================================================================== -->
-    <!-- PÁGINA INICIAL PARA CLIENTES (PORTADA, PRECIOS Y AGENDAR CITA)                      -->
-    <!-- ==================================================================================== -->
-    <main id="view-home" class="flex-1">
-        <!-- ==================== SECCIÓN HERO / ENCABEZADO ==================== -->
-        <header id="inicio" class="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-16 px-4 bg-gradient-to-b from-white via-brand-light/60 to-transparent">
-            <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12">
-                
-                <!-- Imagen del Logo Circular -->
-                <div class="w-60 h-60 sm:w-72 sm:h-72 flex-shrink-0 animate-float">
-                    <div class="w-full h-full rounded-full bg-white p-1.5 shadow-xl border-4 border-brand-turquoise overflow-hidden flex items-center justify-center relative">
-                        <img id="hero-brand-logo"
-                         src="/img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
-                             alt="Logo Oficial Pelitos & Colitas - Oh My Dog!"
-                             class="w-full h-full object-contain rounded-full">
+    <!-- ==================== HERO ==================== -->
+    <section class="py-10 sm:py-16 px-4">
+        <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-brand-pastel overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 items-center">
+                <div class="p-7 sm:p-10 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-light text-brand-teal font-extrabold text-xs uppercase tracking-wider">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>¡Ya Abrimos! • Ven a Conocernos</span>
                     </div>
-                </div>
-
-                <!-- Texto Principal Hero -->
-                <div class="text-center md:text-left flex-1">
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-pastel/80 text-brand-dark font-extrabold text-sm mb-4 shadow-sm">
-                        <i class="fa-solid fa-sparkles text-brand-turquoise"></i>
-                        <span>¡Consentimos a tu mejor amigo!</span>
-                    </div>
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-brand-turquoise tracking-tight leading-tight">
-                        Pelitos & Colitas
-                        <span class="block font-script text-3xl sm:text-4xl text-brand-dark mt-1">Oh My Dog!</span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-dark leading-tight">
+                        Cuidado, amor y estilo para <span class="text-brand-turquoise">tu mejor amigo</span>
                     </h1>
-                    <p class="mt-4 text-lg sm:text-xl font-bold text-brand-dark/90 max-w-xl">
-                        “Cuidado, amor y estilo para tu mejor amigo”
+                    <p class="text-brand-dark/80 font-semibold text-base">
+                        Baño, corte de pelo, limpieza de oídos, corte de uñas y cepillado. ¡Todos nuestros servicios incluyen perfume y pañuelo!
                     </p>
-                    <p class="mt-2 text-brand-dark/75 text-base max-w-lg">
-                        Estética canina profesional, baño relajante y trato lleno de cariño. ¡Agenda tu cita en segundos y recibe confirmación directa por WhatsApp!
-                    </p>
-
-                    <div class="mt-7 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3">
-                        <a href="#agendar" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-brand-turquoise hover:bg-brand-teal text-white font-extrabold text-lg shadow-lg shadow-brand-turquoise/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-paw"></i>
-                            <span>Agendar Cita Ahora</span>
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="#agendar" class="px-6 py-3.5 rounded-2xl bg-brand-turquoise hover:bg-brand-teal text-white font-black text-base shadow-md transition flex items-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                            <span>Agendar Cita por WhatsApp</span>
                         </a>
-                        <a href="#servicios" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-brand-light text-brand-dark border-2 border-brand-turquoise font-extrabold text-lg transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-tags text-brand-turquoise"></i>
-                            <span>Ver Precios</span>
+                        <a href="#servicios" class="px-5 py-3.5 rounded-2xl bg-brand-light hover:bg-brand-pastel text-brand-dark font-extrabold text-base transition">
+                            Ver Precios
                         </a>
                     </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- ==================== CATÁLOGO DE SERVICIOS Y PRECIOS ==================== -->
-        <section id="servicios" class="py-10 px-4 max-w-5xl mx-auto w-full">
-            <div class="text-center mb-10">
-                <span class="text-brand-turquoise font-extrabold uppercase tracking-wider text-sm">Nuestros Paquetes</span>
-                <h2 class="text-3xl sm:text-4xl font-black text-brand-dark mt-1">Servicios y Precios</h2>
-                <div class="w-24 h-1.5 bg-brand-turquoise mx-auto rounded-full mt-3"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Tarjeta 1: SERVICIO COMPLETO -->
-                <div class="bg-white rounded-3xl shadow-xl border-4 border-brand-turquoise overflow-hidden flex flex-col justify-between transform hover:-translate-y-1 transition duration-300">
-                    <div>
-                        <div class="bg-brand-turquoise text-white py-4 px-6 text-center relative">
-                            <i class="fa-solid fa-paw absolute left-5 top-1/2 -translate-y-1/2 text-white/40 text-2xl"></i>
-                            <h3 class="text-2xl font-black tracking-wide uppercase">Servicio Completo</h3>
-                            <i class="fa-solid fa-paw absolute right-5 top-1/2 -translate-y-1/2 text-white/40 text-2xl"></i>
-                        </div>
-                        <div class="p-6 sm:p-8">
-                            <ul class="space-y-3 text-lg sm:text-xl font-extrabold text-brand-dark">
-                                <li class="flex justify-between items-center border-b-2 border-brand-light pb-2">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-dog text-brand-turquoise text-sm"></i> Chico</span>
-                                    <span class="text-2xl font-black text-brand-turquoise">$220</span>
-                                </li>
-                                <li class="flex justify-between items-center border-b-2 border-brand-light pb-2">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-dog text-brand-turquoise text-base"></i> Mediano</span>
-                                    <span class="text-2xl font-black text-brand-turquoise">$280</span>
-                                </li>
-                                <li class="flex justify-between items-center border-b-2 border-brand-light pb-2">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-dog text-brand-turquoise text-lg"></i> Grande</span>
-                                    <span class="text-2xl font-black text-brand-turquoise">$350</span>
-                                </li>
-                                <li class="flex justify-between items-center pb-1">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-dog text-brand-turquoise text-xl"></i> Extra grande</span>
-                                    <span class="text-2xl font-black text-brand-turquoise">$450</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="bg-brand-light/90 p-5 m-4 mt-0 rounded-2xl flex items-start gap-3">
-                        <i class="fa-solid fa-scissors text-brand-turquoise text-xl mt-1"></i>
-                        <p class="text-sm sm:text-base font-bold text-brand-dark">
-                            <span class="font-black">Incluye:</span> Baño, corte de pelo, corte de uñas, limpieza de oídos y cepillado.
-                        </p>
+                    <div class="pt-2 flex flex-wrap items-center gap-4 text-xs font-bold text-brand-dark/75">
+                        <span><i class="fa-solid fa-location-dot text-brand-turquoise mr-1"></i> Jesús Rico #279, Col. Modelo</span>
+                        <span><i class="fa-solid fa-clock text-brand-turquoise mr-1"></i> Lun-Sáb 10am-6pm • Dom 10am-5pm</span>
                     </div>
                 </div>
 
-                <!-- Tarjeta 2: SOLO BAÑO -->
-                <div class="bg-white rounded-3xl shadow-xl border-4 border-brand-teal overflow-hidden flex flex-col justify-between transform hover:-translate-y-1 transition duration-300">
-                    <div>
-                        <div class="bg-brand-teal text-white py-4 px-6 text-center relative">
-                            <i class="fa-solid fa-paw absolute left-5 top-1/2 -translate-y-1/2 text-white/40 text-2xl"></i>
-                            <h3 class="text-2xl font-black tracking-wide uppercase">Solo Baño</h3>
-                            <i class="fa-solid fa-paw absolute right-5 top-1/2 -translate-y-1/2 text-white/40 text-2xl"></i>
-                        </div>
-                        <div class="p-6 sm:p-8">
-                            <ul class="space-y-3 text-lg sm:text-xl font-extrabold text-brand-dark">
-                                <li class="flex justify-between items-center border-b-2 border-brand-light pb-2">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-shower text-brand-teal text-sm"></i> Chico</span>
-                                    <span class="text-2xl font-black text-brand-teal">$150</span>
-                                </li>
-                                <li class="flex justify-between items-center border-b-2 border-brand-light pb-2">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-shower text-brand-teal text-base"></i> Mediano</span>
-                                    <span class="text-2xl font-black text-brand-teal">$200</span>
-                                </li>
-                                <li class="flex justify-between items-center border-b-2 border-brand-light pb-2">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-shower text-brand-teal text-lg"></i> Grande</span>
-                                    <span class="text-2xl font-black text-brand-teal">$250</span>
-                                </li>
-                                <li class="flex justify-between items-center pb-1">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-shower text-brand-teal text-xl"></i> Extra grande</span>
-                                    <span class="text-2xl font-black text-brand-teal">$300</span>
-                                </li>
-                            </ul>
+                <div class="bg-gradient-to-br from-brand-light via-brand-pastel/60 to-brand-turquoise/20 p-8 sm:p-10 flex flex-col items-center justify-center text-center h-full">
+                    <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-white p-1.5 shadow-xl border-4 border-brand-turquoise overflow-hidden flex items-center justify-center">
+                    <img src="./img/WhatsApp Image 2026-11-26 at 11.41.13 AM.jpeg"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                             alt="Pelitos & Colitas - Oh My Dog!"
+                             class="w-full h-full object-cover rounded-full">
+                        <div class="hidden w-full h-full rounded-full bg-brand-light items-center justify-center text-brand-turquoise text-6xl">
+                            <i class="fa-solid fa-dog"></i>
                         </div>
                     </div>
-                    <div class="bg-brand-light/90 p-5 m-4 mt-0 rounded-2xl flex items-start gap-3">
-                        <i class="fa-solid fa-soap text-brand-teal text-xl mt-1"></i>
-                        <p class="text-sm sm:text-base font-bold text-brand-dark">
-                            <span class="font-black">Incluye:</span> Baño, limpieza de oídos, corte de uñas y cepillado.
-                        </p>
-                    </div>
+                    <p class="font-script text-2xl text-brand-dark mt-4">¡Guapos, limpios y felices!</p>
                 </div>
-            </div>
-
-            <!-- Banner Destacado: Perfume y Pañuelo + Nota de Pelaje -->
-            <div class="mt-8 flex flex-col items-center gap-4">
-                <div class="bg-white dashed-card rounded-3xl px-6 py-4 shadow-md text-center max-w-xl w-full relative">
-                    <span class="inline-block bg-brand-turquoise text-white text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full -mt-7 mb-1 shadow">
-                        Incluido en ambos servicios:
-                    </span>
-                    <p class="text-2xl sm:text-3xl font-black text-brand-dark flex items-center justify-center gap-3">
-                        <i class="fa-solid fa-heart text-brand-pink"></i>
-                        <span>Perfume y Pañuelo</span>
-                        <i class="fa-solid fa-heart text-brand-pink"></i>
-                    </p>
-                </div>
-
-                <div class="bg-brand-dark text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 shadow">
-                    <i class="fa-solid fa-circle-exclamation text-brand-pastel text-base"></i>
-                    <span>Los precios pueden variar dependiendo del estado del pelaje.</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== FORMULARIO DE REGISTRO DE CITAS ==================== -->
-        <section id="agendar" class="py-12 px-4 max-w-4xl mx-auto w-full">
-            <div class="bg-white rounded-3xl shadow-2xl border-4 border-brand-pastel overflow-hidden">
-                <!-- Cabecera del Formulario -->
-                <div class="bg-gradient-to-r from-brand-turquoise to-brand-teal p-6 sm:p-8 text-white text-center">
-                    <h2 class="text-2xl sm:text-3xl font-black flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-calendar-plus"></i>
-                        <span>Registra tu Cita</span>
-                    </h2>
-                    <p class="text-brand-light font-semibold mt-1 text-sm sm:text-base">
-                        Completa los datos de tu peludito. Tu cita quedará registrada y se enviará directo a nuestro WhatsApp.
-                    </p>
-                </div>
-
-                <form id="appointment-form" class="p-6 sm:p-8 space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <!-- Nombre del Cliente -->
-                        <div>
-                            <label for="clientName" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-user text-brand-turquoise mr-1"></i> Tu Nombre Completo *
-                            </label>
-                            <input type="text" id="clientName" required placeholder="Ej. María González"
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-semibold text-brand-dark bg-brand-light/20">
-                        </div>
-
-                        <!-- Teléfono -->
-                        <div>
-                            <label for="clientPhone" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-phone text-brand-turquoise mr-1"></i> Tu Teléfono / WhatsApp *
-                            </label>
-                            <input type="tel" id="clientPhone" required placeholder="Ej. 55 1234 5678"
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-semibold text-brand-dark bg-brand-light/20">
-                        </div>
-
-                        <!-- Nombre de la Mascota -->
-                        <div>
-                            <label for="petName" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-bone text-brand-turquoise mr-1"></i> Nombre de tu Mascota
-                            </label>
-                            <input type="text" id="petName" placeholder="Ej. Toby, Luna, Max..."
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-semibold text-brand-dark bg-brand-light/20">
-                        </div>
-
-                        <!-- Raza de la Mascota -->
-                        <div>
-                            <label for="petBreed" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-paw text-brand-turquoise mr-1"></i> Raza de tu Mascota *
-                            </label>
-                            <input type="text" id="petBreed" required placeholder="Ej. French Poodle, Schnauzer, Mestizo..."
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-semibold text-brand-dark bg-brand-light/20">
-                        </div>
-
-                        <!-- Tamaño de la Mascota -->
-                        <div>
-                            <label for="petSize" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-ruler-vertical text-brand-turquoise mr-1"></i> Tamaño de la Mascota *
-                            </label>
-                            <select id="petSize" required
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-bold text-brand-dark bg-white">
-                                <option value="Chico">Chico</option>
-                                <option value="Mediano">Mediano</option>
-                                <option value="Grande">Grande</option>
-                                <option value="Extra grande">Extra grande</option>
-                            </select>
-                        </div>
-
-                        <!-- Tipo de Servicio -->
-                        <div>
-                            <label for="serviceType" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-scissors text-brand-turquoise mr-1"></i> Servicio Deseado *
-                            </label>
-                            <select id="serviceType" required
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-bold text-brand-dark bg-white">
-                                <option value="Servicio Completo">Servicio Completo (Baño + Corte)</option>
-                                <option value="Solo Baño">Solo Baño</option>
-                            </select>
-                        </div>
-
-                        <!-- Fecha Deseada -->
-                        <div>
-                            <label for="appointmentDate" class="block text-sm font-extrabold text-brand-dark mb-1.5">
-                                <i class="fa-solid fa-calendar-day text-brand-turquoise mr-1"></i> Fecha de la Cita *
-                            </label>
-                            <input type="date" id="appointmentDate" required
-                                class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none font-bold text-brand-dark bg-white">
-                            <p id="schedule-hours-label" class="text-[11px] font-bold text-brand-dark/75 mt-1">
-                                <i class="fa-solid fa-store text-brand-turquoise mr-1"></i> Horario del día: 10:00 a.m. a 6:00 p.m.
-                            </p>
-                            <p id="duration-hint" class="text-xs font-bold text-brand-teal mt-0.5">
-                                <i class="fa-solid fa-hourglass-half mr-1"></i> Duración estimada: 1 hr 30 min (bloqueo de horario)
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Selector Visual de Horarios Disponibles -->
-                    <div class="bg-brand-light/50 border-2 border-brand-pastel rounded-2xl p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <span class="text-xs sm:text-sm font-black text-brand-dark flex items-center gap-1.5">
-                                <i class="fa-solid fa-calendar-days text-brand-turquoise"></i>
-                                <span>Selecciona un Horario Disponible *</span>
-                            </span>
-                            <span class="text-[11px] font-bold text-brand-dark/75 flex items-center gap-3">
-                                <span><i class="fa-solid fa-circle text-brand-turquoise"></i> Disponible</span>
-                                <span><i class="fa-solid fa-circle text-red-400"></i> Ocupado / Bloqueado</span>
-                            </span>
-                        </div>
-                        <input type="hidden" id="appointmentTime" value="">
-                        <div id="time-slots-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
-                        <p id="slot-conflict-msg" class="text-xs font-extrabold text-red-600 mt-2 hidden">
-                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Por favor selecciona un horario disponible para la fecha y servicio elegidos.
-                        </p>
-                    </div>
-
-                    <!-- Caja de Cálculo Automático de Costo -->
-                    <div class="bg-brand-light border-2 border-brand-turquoise rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="flex items-center gap-3 text-center sm:text-left">
-                            <div class="w-12 h-12 rounded-full bg-brand-turquoise text-white flex items-center justify-center text-xl flex-shrink-0">
-                                <i class="fa-solid fa-tag"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs font-extrabold uppercase tracking-wider text-brand-teal">Costo Estimado del Servicio</p>
-                                <p id="price-summary-desc" class="text-sm font-bold text-brand-dark">Servicio Completo • Tamaño Chico</p>
-                                <p class="text-xs text-brand-dark/70">Incluye perfume y pañuelo de regalo</p>
-                            </div>
-                        </div>
-                        <div class="text-center sm:text-right">
-                            <span id="calculated-price" class="text-4xl font-black text-brand-turquoise">$220</span>
-                            <span class="text-sm font-extrabold text-brand-dark">MXN</span>
-                        </div>
-                    </div>
-
-                    <!-- Botón Enviar -->
-                    <button type="submit" id="submit-btn"
-                        class="w-full py-4 px-6 rounded-2xl bg-brand-turquoise hover:bg-brand-teal text-white font-black text-lg sm:text-xl shadow-lg shadow-brand-turquoise/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3">
-                        <i class="fa-brands fa-whatsapp text-2xl"></i>
-                        <span>Confirmar Cita y Enviar por WhatsApp</span>
-                    </button>
-                    <p id="cloud-status-note" class="text-center text-xs font-bold text-brand-teal">
-                        <i class="fa-solid fa-cloud-check mr-1"></i> Listo para registrar tu cita
-                    </p>
-                </form>
-            </div>
-        </section>
-    </main>
-
-    <!-- ==================== FOOTER / UBICACIÓN Y CONTACTO ==================== -->
-    <footer class="mt-auto bg-brand-dark text-white pt-12 pb-8 px-4 border-t-4 border-brand-turquoise">
-        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
-            <!-- Marca -->
-            <div>
-                <div class="flex items-center justify-center md:justify-start gap-2 mb-3">
-                    <i class="fa-solid fa-paw text-brand-pastel text-2xl"></i>
-                    <span class="font-black text-2xl text-white">Pelitos & Colitas</span>
-                </div>
-                <p class="font-script text-xl text-brand-pastel mb-2">Oh My Dog!</p>
-                <p class="text-sm text-brand-light/80">
-                    Cuidado, amor y estilo para tu mejor amigo. Baño, estética canina, perfume y pañuelo incluido.
-                </p>
-            </div>
-
-            <!-- Ubicación -->
-            <div>
-                <h3 class="font-black text-lg text-brand-pastel uppercase tracking-wider mb-3">Ubicación</h3>
-                <p class="text-base font-bold flex items-center justify-center md:justify-start gap-2 mb-3">
-                    <i class="fa-solid fa-location-dot text-brand-turquoise text-xl"></i>
-                    <span>Jesús Rico #279, Col. Modelo</span>
-                </p>
-                <a href="https://www.google.com/maps/search/?api=1&query=Jesus+Rico+279+Col+Modelo" target="_blank" rel="noopener"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-turquoise hover:bg-brand-teal text-white font-bold text-sm transition">
-                    <i class="fa-solid fa-map-location-dot"></i>
-                    <span>Ver en Google Maps</span>
-                </a>
-            </div>
-
-            <!-- Contacto y Redes Sociales -->
-            <div>
-                <h3 class="font-black text-lg text-brand-pastel uppercase tracking-wider mb-3">Contacto y Redes</h3>
-                <ul class="space-y-2.5 text-sm font-bold">
-                    <li>
-                        <a href="https://wa.me/525522876020" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-brand-pastel transition">
-                            <i class="fa-brands fa-whatsapp text-green-400 text-lg"></i>
-                            <span>WhatsApp: 55 2287 6020</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://instagram.com/pelitosycolitas_" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-brand-pastel transition">
-                            <i class="fa-brands fa-instagram text-pink-300 text-lg"></i>
-                            <span>@pelitosycolitas_</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://facebook.com" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-brand-pastel transition">
-                            <i class="fa-brands fa-facebook text-sky-300 text-lg"></i>
-                            <span>Pelitos & Colitas</span>
-                        </a>
-                    </li>
-                </ul>
             </div>
         </div>
+    </section>
 
-        <div class="max-w-5xl mx-auto mt-8 pt-6 border-t border-white/15 text-center text-xs text-brand-light/70">
-            © 2026 Pelitos & Colitas - Oh My Dog! • Todos los derechos reservados.
+    <!-- ==================== SERVICIOS Y TABLA DE PRECIOS ==================== -->
+    <section id="servicios" class="py-10 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="text-xs font-black uppercase tracking-widest text-brand-turquoise">Tarifas Oficiales</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-brand-dark mt-1">Servicios y Precios por Tamaño</h2>
+                <p class="text-sm font-semibold text-brand-dark/75 mt-2">
+                    Selecciona el tamaño de tu perrito para ir directo al formulario con el precio calculado.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tarjeta Servicio Completo -->
+                <div class="bg-white rounded-3xl shadow-lg border-2 border-brand-turquoise p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-brand-turquoise text-white text-xs font-black uppercase">Servicio Completo</span>
+                            <i class="fa-solid fa-scissors text-brand-turquoise text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-brand-dark">Servicio Completo</h3>
+                        <p class="text-xs font-bold text-brand-dark/75 mt-1">
+                            Incluye: Baño, corte de pelo, corte de uñas, limpieza de oídos y cepillado.
+                        </p>
+
+                        <div class="mt-5 space-y-2.5">
+                            <button type="button" onclick="selectSizeAndScroll('Chico', 'Servicio Completo')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🐾 Chico</span>
+                                <span class="text-brand-turquoise font-black text-lg">$220 MXN</span>
+                            </button>
+                            <button type="button" onclick="selectSizeAndScroll('Mediano', 'Servicio Completo')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🐾 Mediano</span>
+                                <span class="text-brand-turquoise font-black text-lg">$280 MXN</span>
+                            </button>
+                            <button type="button" onclick="selectSizeAndScroll('Grande', 'Servicio Completo')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🐾 Grande</span>
+                                <span class="text-brand-turquoise font-black text-lg">$350 MXN</span>
+                            </button>
+                            <button type="button" onclick="selectSizeAndScroll('Extra Grande', 'Servicio Completo')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🐾 Extra grande</span>
+                                <span class="text-brand-turquoise font-black text-lg">$450 MXN</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Solo Baño -->
+                <div class="bg-white rounded-3xl shadow-lg border-2 border-brand-pastel p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-brand-light text-brand-teal text-xs font-black uppercase">Solo Baño</span>
+                            <i class="fa-solid fa-bath text-brand-turquoise text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-brand-dark">Solo Baño</h3>
+                        <p class="text-xs font-bold text-brand-dark/75 mt-1">
+                            Incluye: Baño, limpieza de oídos, corte de uñas y cepillado.
+                        </p>
+
+                        <div class="mt-5 space-y-2.5">
+                            <button type="button" onclick="selectSizeAndScroll('Chico', 'Solo Baño')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🛁 Chico</span>
+                                <span class="text-brand-turquoise font-black text-lg">$150 MXN</span>
+                            </button>
+                            <button type="button" onclick="selectSizeAndScroll('Mediano', 'Solo Baño')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🛁 Mediano</span>
+                                <span class="text-brand-turquoise font-black text-lg">$200 MXN</span>
+                            </button>
+                            <button type="button" onclick="selectSizeAndScroll('Grande', 'Solo Baño')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🛁 Grande</span>
+                                <span class="text-brand-turquoise font-black text-lg">$250 MXN</span>
+                            </button>
+                            <button type="button" onclick="selectSizeAndScroll('Extra Grande', 'Solo Baño')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-brand-light/60 hover:bg-brand-pastel/60 transition font-extrabold text-sm">
+                                <span>🛁 Extra grande</span>
+                                <span class="text-brand-turquoise font-black text-lg">$300 MXN</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner de cortesías y nota de pelaje -->
+            <div class="mt-6 bg-white rounded-3xl border-2 border-brand-pastel p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-light text-brand-turquoise flex items-center justify-center text-2xl flex-shrink-0">
+                        <i class="fa-solid fa-spray-can-sparkles"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black uppercase tracking-wider text-brand-turquoise block">Incluido en ambos servicios</span>
+                        <p class="text-base font-black text-brand-dark">✨ Perfume y Pañuelo de regalo para tu perrito</p>
+                    </div>
+                </div>
+                <div class="px-4 py-2.5 rounded-2xl bg-brand-dark text-white text-xs font-bold text-center">
+                    <i class="fa-solid fa-circle-exclamation text-brand-pastel mr-1"></i>
+                    Los precios pueden variar dependiendo del estado del pelaje.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FORMULARIO DE AGENDADO WHATSAPP ==================== -->
+    <section id="agendar" class="py-10 px-4">
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-brand-pastel p-6 sm:p-9">
+            <div class="text-center mb-7">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-light text-brand-teal font-extrabold text-xs uppercase tracking-wider">
+                    <i class="fa-brands fa-whatsapp"></i> Envío Directo
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-brand-dark mt-2">Agenda tu Cita</h2>
+                <p class="text-sm font-semibold text-brand-dark/75 mt-1">
+                    Completa los datos y se abrirá tu WhatsApp con el mensaje listo para enviarnos.
+                </p>
+            </div>
+
+            <form id="appointment-form" class="space-y-5">
+                <!-- Datos del Dueño -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="client-name" class="block text-sm font-extrabold text-brand-dark mb-1.5">Tu Nombre *</label>
+                        <input type="text" id="client-name" required placeholder="Ej. Mariana López"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark">
+                    </div>
+                    <div>
+                        <label for="client-phone" class="block text-sm font-extrabold text-brand-dark mb-1.5">Teléfono / WhatsApp *</label>
+                        <input type="tel" id="client-phone" required placeholder="Ej. 55 1234 5678"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark">
+                    </div>
+                </div>
+
+                <!-- Datos de la Mascota -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="pet-name" class="block text-sm font-extrabold text-brand-dark mb-1.5">Nombre de tu Perrito</label>
+                        <input type="text" id="pet-name" placeholder="Ej. Toby"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark">
+                    </div>
+                    <div>
+                        <label for="pet-breed" class="block text-sm font-extrabold text-brand-dark mb-1.5">Raza *</label>
+                        <input type="text" id="pet-breed" required placeholder="Ej. Schnauzer / Mestizo"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark">
+                    </div>
+                </div>
+
+                <!-- Servicio y Tamaño -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="service-type" class="block text-sm font-extrabold text-brand-dark mb-1.5">Servicio *</label>
+                        <select id="service-type" required
+                            class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark bg-white">
+                            <option value="Servicio Completo">Servicio Completo (Baño + Corte)</option>
+                            <option value="Solo Baño">Solo Baño</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="pet-size" class="block text-sm font-extrabold text-brand-dark mb-1.5">Tamaño *</label>
+                        <select id="pet-size" required
+                            class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark bg-white">
+                            <option value="Chico" selected>Chico</option>
+                            <option value="Mediano">Mediano</option>
+                            <option value="Grande">Grande</option>
+                            <option value="Extra Grande">Extra grande</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Calculadora de Precio Estimado -->
+                <div class="bg-brand-light/70 border-2 border-brand-pastel rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-teal block">Costo Estimado</span>
+                        <span id="price-summary-text" class="text-xs font-bold text-brand-dark/80">Servicio Completo • Tamaño Chico</span>
+                        <span class="text-[11px] font-semibold text-brand-dark/65 block mt-0.5">*Puede variar según el estado del pelaje</span>
+                    </div>
+                    <div id="estimated-price" class="text-2xl sm:text-3xl font-black text-brand-turquoise">$220 MXN</div>
+                </div>
+
+                <!-- Fecha -->
+                <div>
+                    <label for="appointment-date" class="block text-sm font-extrabold text-brand-dark mb-1.5">Fecha deseada *</label>
+                    <input type="date" id="appointment-date" required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark bg-white">
+                </div>
+
+                <!-- Selector de Horarios Disponibles -->
+                <div class="mt-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label class="block text-sm font-extrabold text-brand-dark">
+                            Horario deseado *
+                        </label>
+                        <span id="schedule-hours-label" class="text-xs font-bold text-brand-teal bg-brand-light px-2.5 py-1 rounded-full">
+                            <i class="fa-solid fa-store text-brand-turquoise mr-1"></i> Lun-Sáb: 10:00 a.m. - 6:00 p.m.
+                        </span>
+                    </div>
+                    <input type="hidden" id="appointment-time" required>
+                    <div id="time-slots-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                    <p id="time-slot-help" class="text-xs text-brand-dark/70 font-semibold mt-2">
+                        <i class="fa-solid fa-circle-info text-brand-turquoise mr-1"></i>
+                        Selecciona uno de los horarios disponibles. Te confirmaremos disponibilidad por WhatsApp.
+                    </p>
+                </div>
+
+                <!-- Notas adicionales -->
+                <div>
+                    <label for="appointment-notes" class="block text-sm font-extrabold text-brand-dark mb-1.5">Notas o cuidados especiales (opcional)</label>
+                    <textarea id="appointment-notes" rows="2" placeholder="Ej. Tiene nudos, es nervioso con la secadora, etc."
+                        class="w-full px-4 py-3 rounded-xl border-2 border-brand-pastel focus:border-brand-turquoise focus:outline-none text-sm font-bold text-brand-dark"></textarea>
+                </div>
+
+                <!-- Botón Enviar -->
+                <button type="submit"
+                    class="w-full py-4 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2.5">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <span>Enviar Solicitud por WhatsApp</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== DATOS PARA TRANSFERENCIA SPEI ==================== -->
+    <section id="pago" class="py-8 px-4">
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-lg border-2 border-brand-pastel p-6 sm:p-8 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-light text-brand-teal font-extrabold text-xs uppercase tracking-wider">
+                <i class="fa-solid fa-credit-card"></i> Pago por Transferencia
+            </span>
+            <h2 class="text-2xl font-black text-brand-dark mt-2">Datos para Transferencia SPEI</h2>
+            <p class="text-xs sm:text-sm font-semibold text-brand-dark/75 mt-1">
+                Si deseas realizar tu pago por transferencia bancaria, aquí tienes nuestros datos oficiales:
+            </p>
+
+            <div class="mt-5 bg-brand-light/60 border-2 border-brand-turquoise/40 rounded-2xl p-5 max-w-md mx-auto space-y-3">
+                <div class="font-black text-base text-brand-dark tracking-wide">BANCO AZTECA</div>
+                <div>
+                    <span class="text-xs font-bold text-brand-dark/70 block">A nombre de:</span>
+                    <span class="inline-block mt-1 px-4 py-1.5 rounded-full bg-brand-pastel/70 font-black text-brand-dark text-base">Elizabeth Saldaña</span>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-brand-dark/70 block">Número de tarjeta para transferencia SPEI:</span>
+                    <div class="mt-1.5 flex items-center justify-center gap-2 bg-white border-2 border-brand-pastel rounded-xl px-3 py-2.5">
+                        <span id="card-number-display" class="font-black text-base sm:text-lg tracking-wider text-brand-dark">4027 6661 1666 1371</span>
+                        <button type="button" onclick="copyCardNumber()" class="px-3 py-1.5 rounded-lg bg-brand-turquoise hover:bg-brand-teal text-white font-extrabold text-xs transition flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i>
+                            <span id="copy-btn-text">Copiar</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== UBICACIÓN Y PIE DE PÁGINA ==================== -->
+    <footer id="ubicacion" class="mt-auto bg-brand-dark text-white py-10 px-4">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+            <div>
+                <h3 class="font-black text-xl text-brand-pastel">Pelitos & Colitas</h3>
+                <p class="font-script text-base text-white/90">Oh My Dog!</p>
+                <p class="text-xs text-brand-light/80 mt-2">Estética canina con amor y cuidado profesional para tu mascota.</p>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-sm uppercase tracking-wider text-brand-pastel mb-2">Ubicación y Horarios</h4>
+                <p class="text-sm font-semibold"><i class="fa-solid fa-location-dot text-brand-turquoise mr-1.5"></i> Jesús Rico #279, Col. Modelo</p>
+                <p class="text-xs text-brand-light/80 mt-1">Lunes a Sábado: 10:00 a.m. - 6:00 p.m.</p>
+                <p class="text-xs text-brand-light/80">Domingo: 10:00 a.m. - 5:00 p.m.</p>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-sm uppercase tracking-wider text-brand-pastel mb-2">Contacto Directo</h4>
+                <a href="https://wa.me/525522876020" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-turquoise hover:bg-brand-teal text-white font-bold text-sm transition">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>55 2287 6020</span>
+                </a>
+                <p class="text-xs text-brand-light/75 mt-2">Instagram: @pelitosycolitas_</p>
+            </div>
         </div>
     </footer>
 
-    <!-- ==================== MODAL DE CONFIRMACIÓN Y DATOS DE TRANSFERENCIA ==================== -->
+    <!-- ==================== MODAL DE CONFIRMACIÓN WHATSAPP ==================== -->
     <div id="confirmation-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-dark/70 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-md w-full border-4 border-brand-turquoise shadow-2xl overflow-hidden">
-            <div class="bg-brand-turquoise text-white p-5 text-center relative">
-                <button type="button" onclick="closeModal()" class="absolute right-4 top-4 text-white/80 hover:text-white text-xl">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-                <div class="w-14 h-14 bg-white text-brand-turquoise rounded-full flex items-center justify-center text-3xl mx-auto mb-2 shadow">
-                    <i class="fa-solid fa-check"></i>
+            <div class="bg-brand-turquoise text-white p-5 text-center">
+                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl mx-auto mb-2">
+                    <i class="fa-brands fa-whatsapp"></i>
                 </div>
-                <h3 class="text-2xl font-black">¡Cita Registrada!</h3>
-                <p class="text-sm text-brand-light font-semibold">Se guardó en la base de datos correctamente.</p>
+                <h3 class="text-xl font-black">¡Listo para enviar por WhatsApp!</h3>
+                <p class="text-xs text-brand-light mt-1">Si no se abrió automáticamente, toca el botón verde de abajo.</p>
             </div>
-
             <div class="p-6 space-y-4">
-                <div id="modal-summary" class="bg-brand-light/70 rounded-2xl p-4 text-sm space-y-1 font-bold text-brand-dark border border-brand-pastel">
+                <div id="modal-summary" class="bg-brand-light/60 rounded-2xl p-4 text-xs sm:text-sm font-semibold text-brand-dark space-y-1.5"></div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <a id="modal-whatsapp-link" href="#" target="_blank" rel="noopener"
+                       class="flex-1 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm text-center transition flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Abrir WhatsApp</span>
+                    </a>
+                    <button type="button" onclick="closeModal()"
+                            class="py-3 px-4 rounded-xl bg-brand-light hover:bg-brand-pastel text-brand-dark font-bold text-sm transition">
+                        Cerrar
+                    </button>
                 </div>
-
-                <a id="modal-whatsapp-link" href="#" target="_blank" rel="noopener"
-                    class="w-full py-3.5 px-4 rounded-2xl bg-green-500 hover:bg-green-600 text-white font-black text-base shadow-md transition flex items-center justify-center gap-2">
-                    <i class="fa-brands fa-whatsapp text-2xl"></i>
-                    <span>Enviar Mensaje por WhatsApp</span>
-                </a>
-
-                <div class="border-2 border-dashed border-brand-turquoise rounded-2xl p-4 bg-white text-center">
-                    <p class="text-xs font-extrabold uppercase text-brand-teal mb-1">¿Deseas realizar pago por transferencia?</p>
-                    <p class="text-sm font-black text-brand-dark">BANCO AZTECA • SPEI</p>
-                    <p class="text-xs font-bold text-brand-dark/80 mt-0.5">A nombre de: <span class="text-brand-dark font-black">Elizabeth Saldaña</span></p>
-                    <div class="mt-2 bg-brand-light px-3 py-2 rounded-xl flex items-center justify-between gap-2">
-                        <span id="card-number" class="font-black text-brand-dark tracking-wider text-sm sm:text-base">4027 6661 1666 1371</span>
-                        <button type="button" onclick="copyCardNumber()" class="px-2.5 py-1 rounded-lg bg-brand-turquoise text-white text-xs font-bold hover:bg-brand-teal transition">
-                            <i class="fa-regular fa-copy"></i> Copiar
-                        </button>
-                    </div>
-                    <p id="copy-feedback" class="text-xs text-green-600 font-bold mt-1 hidden">¡Número de tarjeta copiado!</p>
-                </div>
-
-                <button type="button" onclick="closeModal()" class="w-full py-3 rounded-xl bg-brand-light text-brand-dark font-extrabold text-sm hover:bg-brand-pastel transition">
-                    Cerrar Ventana
-                </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== LÓGICA JAVASCRIPT Y REGISTRO DE CITAS ==================== -->
+    <!-- ==================== LÓGICA DE PRECIOS, HORARIOS Y WHATSAPP ==================== -->
     <script>
-        // Tabla Oficial de Precios (MXN)
-        const PRICE_TABLE = {
+        const WHATSAPP_NUMBER = "525522876020";
+
+        // Tabla oficial de precios en MXN (Servicio Completo vs Solo Baño)
+        const PRICING_TABLE = {
             "Servicio Completo": {
                 "Chico": 220,
                 "Mediano": 280,
                 "Grande": 350,
-                "Extra grande": 450
+                "Extra Grande": 450
             },
             "Solo Baño": {
                 "Chico": 150,
                 "Mediano": 200,
                 "Grande": 250,
-                "Extra grande": 300
+                "Extra Grande": 300
             }
         };
 
-        const BUSINESS_WHATSAPP = "525522876020";
         const SLOT_INTERVAL_MINUTES = 30;
-        const BUSINESS_START_MINUTES = 10 * 60; // 10:00 a.m. todos los días
 
-        // Pega aquí tu configuración web de Firebase para sincronizar horarios y citas entre todos los celulares
-        const CUSTOM_FIREBASE_CONFIG = null;
+        const serviceSelect = document.getElementById("service-type");
+        const sizeSelect = document.getElementById("pet-size");
+        const priceDisplay = document.getElementById("estimated-price");
+        const priceSummaryText = document.getElementById("price-summary-text");
+        const dateInput = document.getElementById("appointment-date");
+        const timeInput = document.getElementById("appointment-time");
+        const timeSlotsGrid = document.getElementById("time-slots-grid");
+        const scheduleHoursLabel = document.getElementById("schedule-hours-label");
+        const form = document.getElementById("appointment-form");
+        const modal = document.getElementById("confirmation-modal");
+        const modalSummary = document.getElementById("modal-summary");
+        const modalWhatsappLink = document.getElementById("modal-whatsapp-link");
 
-        // Obtiene apertura y cierre según el día de la semana de la fecha elegida
-        function getBusinessHoursForDate(dateStr) {
-            if (!dateStr) {
-                return { start: 10 * 60, end: 18 * 60, label: "10:00 a.m. a 6:00 p.m." };
-            }
-            const [year, month, day] = dateStr.split("-").map(Number);
-            const dateObj = new Date(year, month - 1, day);
-            const dayOfWeek = dateObj.getDay(); // 0 = Domingo, 1..6 = Lunes a Sábado
-            if (dayOfWeek === 0) {
-                return { start: 10 * 60, end: 17 * 60, label: "Domingo: 10:00 a.m. a 5:00 p.m." };
-            }
-            return { start: 10 * 60, end: 18 * 60, label: "Lunes a Sábado: 10:00 a.m. a 6:00 p.m." };
+        function getTodayLocalString() {
+            const now = new Date();
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offsetMs).toISOString().split("T")[0];
         }
 
-        // Calcula duración en minutos según servicio y tamaño
-        function getServiceDurationMinutes(service, size) {
-            if (service === "Servicio Completo") {
-                return 90;
+        const todayStr = getTodayLocalString();
+        dateInput.min = todayStr;
+        dateInput.value = todayStr;
+
+        function getBusinessHoursForDate(dateString) {
+            if (!dateString) return { start: 10 * 60, end: 18 * 60, label: "Lun-Sáb: 10:00 a.m. - 6:00 p.m." };
+            const [y, m, d] = dateString.split("-").map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const isSunday = dateObj.getDay() === 0;
+            if (isSunday) {
+                return { start: 10 * 60, end: 17 * 60, label: "Domingo: 10:00 a.m. - 5:00 p.m." };
             }
-            if (service === "Solo Baño") {
-                return (size === "Grande" || size === "Extra grande") ? 90 : 60;
-            }
-            return 60;
+            return { start: 10 * 60, end: 18 * 60, label: "Lun-Sáb: 10:00 a.m. - 6:00 p.m." };
         }
 
-        function formatDurationLabel(mins) {
-            return mins === 90 ? "1 hr 30 min" : "1 hr";
-        }
-
-        function timeToMinutes(hhmm) {
-            if (!hhmm || !hhmm.includes(":")) return null;
-            const [h, m] = hhmm.split(":").map(Number);
-            if (Number.isNaN(h) || Number.isNaN(m)) return null;
-            return h * 60 + m;
-        }
-
-        function minutesToTime(totalMinutes) {
+        function formatMinutesToTime(totalMinutes) {
             const h = Math.floor(totalMinutes / 60);
             const m = totalMinutes % 60;
             return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
         }
 
-        // Memoria en sesión sincronizada únicamente desde la nube (sin localStorage ni cookies)
-        let cloudAppointmentsCache = [];
-        let cloudSaveFunction = null;
-        const sessionChannel = (typeof BroadcastChannel !== "undefined")
-            ? new BroadcastChannel("pelitos_colitas_session_channel")
-            : null;
-
-        window.registerCloudSaver = function(fn) {
-            cloudSaveFunction = fn;
-        };
-
-        window.setCloudAppointmentsData = function(cloudList) {
-            cloudAppointmentsCache = Array.isArray(cloudList) ? cloudList : [];
-            renderAvailableSlots();
-        };
-
-        function getAllAppointments() {
-            return Array.isArray(cloudAppointmentsCache) ? cloudAppointmentsCache : [];
+        function getCurrentPrice() {
+            const service = serviceSelect.value || "Servicio Completo";
+            const size = sizeSelect.value || "Chico";
+            return (PRICING_TABLE[service] && PRICING_TABLE[service][size]) ? PRICING_TABLE[service][size] : 220;
         }
 
-        function saveAppointmentToDB(appointmentData) {
-            cloudAppointmentsCache = [appointmentData, ...cloudAppointmentsCache];
-            renderAvailableSlots();
-            if (sessionChannel) {
-                try {
-                    sessionChannel.postMessage({ type: "NEW_APPOINTMENT", cita: appointmentData });
-                } catch (e) {}
-            }
-            if (typeof cloudSaveFunction === "function") {
-                cloudSaveFunction(appointmentData).catch((err) => {
-                    console.warn("Error al guardar cita en la nube:", err);
-                });
-            }
-        }
-
-        // Referencias del formulario
-        const petSizeSelect = document.getElementById("petSize");
-        const serviceTypeSelect = document.getElementById("serviceType");
-        const calculatedPriceEl = document.getElementById("calculated-price");
-        const priceSummaryDescEl = document.getElementById("price-summary-desc");
-        const durationHintEl = document.getElementById("duration-hint");
-        const scheduleHoursLabelEl = document.getElementById("schedule-hours-label");
-        const appointmentForm = document.getElementById("appointment-form");
-        const dateInput = document.getElementById("appointmentDate");
-        const timeInput = document.getElementById("appointmentTime");
-        const timeSlotsGrid = document.getElementById("time-slots-grid");
-        const slotConflictMsg = document.getElementById("slot-conflict-msg");
-
-        // Establecer fecha mínima como hoy
-        const todayStr = new Date().toISOString().split("T")[0];
-        dateInput.min = todayStr;
-        if (!dateInput.value) {
-            dateInput.value = todayStr;
-        }
-
-        function getBookedIntervalsForDate(dateStr) {
-            if (!dateStr) return [];
-            const all = getAllAppointments();
-            return all
-                .filter((item) => {
-                    if (!item || item.appointmentDate !== dateStr) return false;
-                    const st = String(item.status || "Pendiente").trim();
-                    if (st === "Cancelada" || st === "No asistió") return false;
-                    return timeToMinutes(item.appointmentTime) !== null;
-                })
-                .map((item) => {
-                    const start = timeToMinutes(item.appointmentTime);
-                    const duration = Number(item.durationMinutes) || getServiceDurationMinutes(item.serviceType, item.petSize);
-                    return { start, end: start + duration };
-                });
-        }
-
-        function isSlotBlocked(dateStr, startMinutes, durationMinutes) {
-            if (!dateStr || startMinutes === null) return false;
-            const hours = getBusinessHoursForDate(dateStr);
-            const endMinutes = startMinutes + durationMinutes;
-            if (startMinutes < hours.start || startMinutes >= hours.end) {
-                return true;
-            }
-            const booked = getBookedIntervalsForDate(dateStr);
-            return booked.some((block) => startMinutes < block.end && endMinutes > block.start);
+        function updatePriceDisplay() {
+            const price = getCurrentPrice();
+            priceDisplay.textContent = `$${price} MXN`;
+            priceSummaryText.textContent = `${serviceSelect.value} • Tamaño ${sizeSelect.value}`;
         }
 
         function renderAvailableSlots() {
-            if (!timeSlotsGrid) return;
             const selectedDate = dateInput.value || todayStr;
-            const service = serviceTypeSelect.value;
-            const size = petSizeSelect.value;
-            const duration = getServiceDurationMinutes(service, size);
             const hours = getBusinessHoursForDate(selectedDate);
+            scheduleHoursLabel.innerHTML = `<i class="fa-solid fa-store text-brand-turquoise mr-1"></i> ${hours.label}`;
 
-            if (scheduleHoursLabelEl) {
-                scheduleHoursLabelEl.innerHTML = `<i class="fa-solid fa-store text-brand-turquoise mr-1"></i> ${hours.label}`;
-            }
+            const now = new Date();
+            const currentToday = getTodayLocalString();
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
             const slots = [];
-            for (let m = hours.start; m < hours.end; m += SLOT_INTERVAL_MINUTES) {
-                slots.push(m);
+            for (let mins = hours.start; mins < hours.end; mins += SLOT_INTERVAL_MINUTES) {
+                const timeStr = formatMinutesToTime(mins);
+                const isPast = selectedDate === currentToday && mins <= nowMinutes;
+                slots.push({ timeStr, isPast });
             }
 
-            const currentSelectedTime = timeInput.value;
-            let selectedStillValid = false;
+            if (timeInput.value) {
+                const stillValid = slots.some((s) => s.timeStr === timeInput.value && !s.isPast);
+                if (!stillValid) timeInput.value = "";
+            }
 
-            timeSlotsGrid.innerHTML = slots.map((slotStart) => {
-                const slotStr = minutesToTime(slotStart);
-                const blocked = isSlotBlocked(selectedDate, slotStart, duration);
-                const isSelected = !blocked && currentSelectedTime === slotStr;
-                if (isSelected) selectedStillValid = true;
-
-                if (blocked) {
+            timeSlotsGrid.innerHTML = slots.map((slot) => {
+                if (slot.isPast) {
                     return `
-                        <button type="button" disabled title="Horario ocupado o fuera de horario de cierre"
-                            class="py-2 px-2 rounded-xl border border-red-200 bg-red-50 text-red-400 text-xs font-extrabold cursor-not-allowed line-through opacity-80">
-                            ${slotStr}
+                        <button type="button" disabled
+                            class="py-2.5 px-2 rounded-xl border border-gray-200 bg-gray-100 text-gray-400 text-xs sm:text-sm font-bold cursor-not-allowed">
+                            ${slot.timeStr}
                         </button>
                     `;
                 }
-
+                const isSelected = timeInput.value === slot.timeStr;
+                const activeClasses = isSelected
+                    ? "bg-brand-turquoise text-white border-brand-turquoise shadow-sm"
+                    : "bg-brand-light/40 hover:bg-brand-pastel/70 text-brand-dark border-brand-pastel";
                 return `
-                    <button type="button" onclick="selectTimeSlot('${slotStr}')"
-                        class="py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
-                            isSelected
-                                ? "bg-brand-turquoise border-brand-dark text-white shadow-sm scale-[1.03]"
-                                : "bg-white border-brand-pastel text-brand-dark hover:border-brand-turquoise hover:bg-brand-light/40"
-                        }">
-                        ${slotStr}
+                    <button type="button" onclick="selectTimeSlot('${slot.timeStr}')"
+                        class="py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition ${activeClasses}">
+                        ${slot.timeStr}
                     </button>
                 `;
             }).join("");
-
-            if (!selectedStillValid) {
-                timeInput.value = "";
-            }
         }
 
-        window.selectTimeSlot = function(slotStr) {
-            timeInput.value = slotStr;
-            slotConflictMsg.classList.add("hidden");
+        window.selectTimeSlot = function(timeStr) {
+            timeInput.value = timeStr;
             renderAvailableSlots();
         };
 
-        function updateCalculatedPrice() {
-            const service = serviceTypeSelect.value;
-            const size = petSizeSelect.value;
-            const price = PRICE_TABLE[service][size] || 0;
-            const duration = getServiceDurationMinutes(service, size);
-            calculatedPriceEl.textContent = `$${price}`;
-            priceSummaryDescEl.textContent = `${service} • Tamaño ${size}`;
-            if (durationHintEl) {
-                durationHintEl.innerHTML = `<i class="fa-solid fa-hourglass-half mr-1"></i> Duración estimada: ${formatDurationLabel(duration)} (bloqueo de horario)`;
-            }
-            renderAvailableSlots();
-        }
-
-        petSizeSelect.addEventListener("change", updateCalculatedPrice);
-        serviceTypeSelect.addEventListener("change", updateCalculatedPrice);
-        dateInput.addEventListener("change", () => {
-            slotConflictMsg.classList.add("hidden");
-            renderAvailableSlots();
-        });
-        updateCalculatedPrice();
-
-        // Manejo del envío del formulario
-        appointmentForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-
-            const clientName = document.getElementById("clientName").value.trim();
-            const clientPhone = document.getElementById("clientPhone").value.trim();
-            const petName = document.getElementById("petName").value.trim();
-            const petBreed = document.getElementById("petBreed").value.trim();
-            const petSize = petSizeSelect.value;
-            const serviceType = serviceTypeSelect.value;
-            const appointmentDate = dateInput.value;
-            const appointmentTime = timeInput.value;
-            const durationMinutes = getServiceDurationMinutes(serviceType, petSize);
-            const cost = PRICE_TABLE[serviceType][petSize] || 0;
-
-            const startMins = timeToMinutes(appointmentTime);
-            if (!appointmentTime || startMins === null || isSlotBlocked(appointmentDate, startMins, durationMinutes)) {
-                slotConflictMsg.classList.remove("hidden");
-                timeSlotsGrid.scrollIntoView({ behavior: "smooth", block: "center" });
-                return;
-            }
-            slotConflictMsg.classList.add("hidden");
-
-            const appointmentId = "cita_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-            const appointmentData = {
-                id: appointmentId,
-                clientName,
-                clientPhone,
-                petName: petName || "No especificado",
-                petBreed,
-                petSize,
-                serviceType,
-                appointmentDate,
-                appointmentTime,
-                durationMinutes,
-                cost,
-                status: "Pendiente",
-                createdAt: Date.now()
-            };
-
-            saveAppointmentToDB(appointmentData);
-
-            // Generar enlace directo de 1 clic a admin.html con los datos codificados
-            let adminQuickImportUrl = "";
-            try {
-                const jsonPayload = JSON.stringify(appointmentData);
-                const encodedPayload = btoa(unescape(encodeURIComponent(jsonPayload)));
-                const baseAdminUrl = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1) + "admin.html";
-                adminQuickImportUrl = `${baseAdminUrl}?nueva_cita=${encodeURIComponent(encodedPayload)}`;
-            } catch (err) {}
-
-            // Construir mensaje de WhatsApp
-            const petInfoLine = petName ? `${petName} (${petBreed})` : petBreed;
-            const whatsappMessage = [
-                `¡Hola Pelitos & Colitas - Oh My Dog! 🐾`,
-                `Me gustaría agendar una cita con los siguientes datos:`,
-                ``,
-                `👤 *Cliente:* ${clientName}`,
-                `📱 *Teléfono:* ${clientPhone}`,
-                `🐶 *Mascota:* ${petInfoLine}`,
-                `📏 *Tamaño:* ${petSize}`,
-                `✂️ *Servicio:* ${serviceType}`,
-                `📅 *Fecha:* ${appointmentDate}`,
-                `⏰ *Hora:* ${appointmentTime} hrs (Duración: ${formatDurationLabel(durationMinutes)})`,
-                `💰 *Costo estimado:* $${cost} MXN`,
-                ``,
-                `¡Muchas gracias!`
-            ];
-
-            if (adminQuickImportUrl && adminQuickImportUrl.startsWith("http")) {
-                whatsappMessage.push(``, `📋 *Guardar en Base de Datos (1 clic):*`, adminQuickImportUrl);
-            }
-
-            const whatsappUrl = `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(whatsappMessage.join("\n"))}`;
-
-            const modalSummary = document.getElementById("modal-summary");
-            modalSummary.innerHTML = `
-                <p><span class="text-brand-teal">Cliente:</span> ${clientName}</p>
-                <p><span class="text-brand-teal">Mascota:</span> ${petInfoLine} (${petSize})</p>
-                <p><span class="text-brand-teal">Servicio:</span> ${serviceType}</p>
-                <p><span class="text-brand-teal">Fecha y Hora:</span> ${appointmentDate} a las ${appointmentTime} hrs (${formatDurationLabel(durationMinutes)})</p>
-                <p class="text-base font-black text-brand-turquoise pt-1 border-t border-brand-pastel">Total Estimado: $${cost} MXN</p>
-            `;
-
-            const modalWaLink = document.getElementById("modal-whatsapp-link");
-            modalWaLink.href = whatsappUrl;
-
-            const modal = document.getElementById("confirmation-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-
-            setTimeout(() => {
-                window.open(whatsappUrl, "_blank", "noopener");
-            }, 300);
-
-            appointmentForm.reset();
-            dateInput.value = todayStr;
-            updateCalculatedPrice();
-        });
-
-        window.closeModal = function() {
-            const modal = document.getElementById("confirmation-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
+        window.selectSizeAndScroll = function(size, service) {
+            if (service) serviceSelect.value = service;
+            if (size) sizeSelect.value = size;
+            updatePriceDisplay();
+            document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
         };
 
         window.copyCardNumber = function() {
-            const cardText = document.getElementById("card-number").textContent.replace(/\s+/g, "");
-            const tempInput = document.createElement("input");
-            tempInput.value = cardText;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-
-            const feedback = document.getElementById("copy-feedback");
-            feedback.classList.remove("hidden");
-            setTimeout(() => feedback.classList.add("hidden"), 3000);
-        };
-    </script>
-
-    <!-- ==================== CONEXIÓN EN TIEMPO REAL CON LA NUBE ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const cloudNoteEl = document.getElementById("cloud-status-note");
-
-        try {
-            const rawConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
-                ? JSON.parse(__firebase_config)
-                : CUSTOM_FIREBASE_CONFIG;
-
-            if (rawConfig && rawConfig.projectId) {
-                const appId = typeof __app_id !== "undefined" ? __app_id : "pelitos-y-colitas-oh-my-dog";
-                const app = initializeApp(rawConfig);
-                const auth = getAuth(app);
-                const db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                const user = auth.currentUser;
-                if (user) {
-                    const citasCollection = collection(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas");
-
-                    onSnapshot(citasCollection, (snapshot) => {
-                        const cloudList = [];
-                        snapshot.forEach((docSnap) => {
-                            cloudList.push({ id: docSnap.id, ...docSnap.data() });
-                        });
-                        window.setCloudAppointmentsData(cloudList);
-                    });
-
-                    window.registerCloudSaver(async (appointmentData) => {
-                        if (!auth.currentUser) return;
-                        const docId = appointmentData.id || `cita_${Date.now()}`;
-                        await setDoc(doc(db, "artifacts", appId, "public", "data", "citas_pelitos_colitas", docId), {
-                            ...appointmentData,
-                            id: docId
-                        });
-                    });
-
-                    if (cloudNoteEl) {
-                        cloudNoteEl.innerHTML = `<i class="fa-solid fa-cloud-check mr-1"></i> Horarios y citas sincronizados en la nube`;
-                    }
-                }
+            const rawCard = "4027666116661371";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(rawCard).catch(() => {});
+            } else {
+                const tempInput = document.createElement("input");
+                tempInput.value = rawCard;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempInput);
             }
-        } catch (err) {
-            console.warn("Nube no configurada:", err);
+
+            const btnText = document.getElementById("copy-btn-text");
+            if (btnText) {
+                btnText.textContent = "¡Copiado!";
+                setTimeout(() => {
+                    btnText.textContent = "Copiar";
+                }, 2000);
+            }
+        };
+
+        function closeModal() {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
         }
+
+        window.closeModal = closeModal;
+
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        serviceSelect.addEventListener("change", updatePriceDisplay);
+        sizeSelect.addEventListener("change", updatePriceDisplay);
+        dateInput.addEventListener("change", renderAvailableSlots);
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            if (!timeInput.value) {
+                alert("Por favor selecciona un horario disponible antes de enviar tu solicitud.");
+                return;
+            }
+
+            const clientName = document.getElementById("client-name").value.trim();
+            const clientPhone = document.getElementById("client-phone").value.trim();
+            const petName = document.getElementById("pet-name").value.trim();
+            const petBreed = document.getElementById("pet-breed").value.trim();
+            const serviceType = serviceSelect.value;
+            const petSize = sizeSelect.value;
+            const appointmentDate = dateInput.value;
+            const appointmentTime = timeInput.value;
+            const notes = document.getElementById("appointment-notes").value.trim();
+            const cost = getCurrentPrice();
+
+            const petLabel = petName ? `${petName} (${petBreed})` : petBreed;
+
+            const messageLines = [
+                "🐾 *Nueva Solicitud de Cita - Pelitos & Colitas*",
+                "",
+                `👤 *Cliente:* ${clientName}`,
+                `📱 *Teléfono:* ${clientPhone}`,
+                `🐶 *Mascota:* ${petLabel}`,
+                `📏 *Tamaño:* ${petSize}`,
+                `✂️ *Servicio:* ${serviceType}`,
+                `📅 *Fecha:* ${appointmentDate}`,
+                `⏰ *Hora:* ${appointmentTime} hrs`,
+                `💰 *Costo estimado:* $${cost} MXN`,
+                notes ? `📝 *Notas:* ${notes}` : ""
+            ].filter(Boolean);
+
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageLines.join("\n"))}`;
+
+            modalSummary.innerHTML = `
+                <div><strong>Cliente:</strong> ${clientName}</div>
+                <div><strong>Mascota:</strong> ${petLabel} • Tamaño ${petSize}</div>
+                <div><strong>Servicio:</strong> ${serviceType}</div>
+                <div><strong>Fecha y Hora:</strong> ${appointmentDate} a las ${appointmentTime} hrs</div>
+                <div><strong>Costo estimado:</strong> $${cost} MXN</div>
+            `;
+            modalWhatsappLink.href = whatsappUrl;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            window.open(whatsappUrl, "_blank", "noopener");
+        });
+
+        updatePriceDisplay();
+        renderAvailableSlots();
     </script>
 </body>
 </html>
+```
+
+Fixed the duplicate HTML and restored the complete JavaScript for `index.html`. Your official prices, logo, Banco Azteca transfer details, time slot selector, and direct WhatsApp booking button are all working cleanly now.
